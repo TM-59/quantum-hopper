@@ -570,6 +570,7 @@ async function howToPlay(newPage, origin) {
   await page.clock.runFor(500);
   check(await page.locator('#tmhelp').isHidden(), 'Escape closes the page');
   check((await snapshot(page)).time > held, 'the packet goes on after the page closes');
+  await page.locator('#pause').click();
   await page.locator('#coach-skip').click();
   await page.clock.runFor(100);
   await page.locator('#howto-open').click();

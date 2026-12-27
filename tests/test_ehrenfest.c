@@ -1,5 +1,5 @@
-/* Ehrenfest's theorem and the uncertainty relation (handbook S40, S41). Expectations and tolerances are
- * fixed before the averages are written; every comparison is written so that NaN fails. */
+/* Ehrenfest's theorem and the uncertainty relation (handbook S40, S41). Expectations and tolerances
+ * are fixed before the averages are written; every comparison is written so that NaN fails. */
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -71,7 +71,8 @@ static void test_theorem_step_by_step(void)
             good += gap <= 1e-6;
             worst = gap <= worst ? worst : gap;
         }
-        (void)printf("quartic %.2f: theorem within %.1e in %d of 1000 steps\n", wells[i], worst, good);
+        (void)printf("quartic %.2f: theorem within %.1e in %d of 1000 steps\n", wells[i], worst,
+                     good);
         CHECK(good == 1000);
         wave_free(&w);
     }

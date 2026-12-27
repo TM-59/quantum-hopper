@@ -4,7 +4,7 @@ Steer a quantum wave packet at a potential barrier and tune how much tunnels thr
 
 ![demo](docs/demo.gif)
 
-**Theory handbook**: [docs/theory/](docs/theory/README.md) — 38 statements (the Schrödinger equation, the Gaussian packet, group velocity on a grid, the probability current, barrier transmission and tunnelling, the Crank–Nicolson scheme and its unitarity, the tridiagonal solve, accuracy, the hard walls, the program's rules, the rules of the story layer, and two barriers: transfer matrices, resonant tunnelling, the Breit–Wigner line and the lifetime ħ/Γ; and two dimensions: the alternating-direction Crank–Nicolson step, the far screen and Fraunhofer, the thick-wall limit, which path and coherence, Born's rule one particle at a time, absorbing layers; the harmonic oscillator: its levels and the coherent state; the finite square well; the Landau–Zener transition of a swept two-level system; and Bloch oscillations on a tilted chain), each with its equation, assumptions, derivation, code, tests and a figure. `make theory-figs` regenerates the figures and the measured values; `make theory-check` checks the coverage table.
+**Theory handbook**: [docs/theory/](docs/theory/README.md) — 41 statements (the Schrödinger equation, the Gaussian packet, group velocity on a grid, the probability current, barrier transmission and tunnelling, the Crank–Nicolson scheme and its unitarity, the tridiagonal solve, accuracy, the hard walls, the program's rules, the rules of the story layer, and two barriers: transfer matrices, resonant tunnelling, the Breit–Wigner line and the lifetime ħ/Γ; and two dimensions: the alternating-direction Crank–Nicolson step, the far screen and Fraunhofer, the thick-wall limit, which path and coherence, Born's rule one particle at a time, absorbing layers; the harmonic oscillator: its levels and the coherent state; the finite square well; the Landau–Zener transition of a swept two-level system; Bloch oscillations on a tilted chain; Rabi oscillations of a driven spin; and Ehrenfest's theorem and the uncertainty relation), each with its equation, assumptions, derivation, code, tests and a figure. `make theory-figs` regenerates the figures and the measured values; `make theory-check` checks the coverage table.
 
 ## Browser observatory
 
@@ -86,6 +86,9 @@ make && ./quantum-hopper          # interactive
 ./quantum-hopper --well               # deepen (w / s) or widen (a / z) a square well and watch bound states appear
 ./quantum-hopper --sweep              # sweep two levels through their avoided crossing faster (f) or slower (s): jump or follow
 ./quantum-hopper --bloch              # tilt a chain of sites more (w) or less (s): the packet swings out and comes back
+./quantum-hopper --rabi               # drive a spin, detune (w / s) or strengthen (a / d) the field: when does it flip?
+./quantum-hopper --newton             # bend the force (w / s) and watch a packet leave the orbit of Newton's particle
+./quantum-hopper --squeeze            # squeeze (s) or widen (w) a packet: the narrower it starts, the faster it spreads
 make test && make plots                # unit tests and docs/*.svg
 docker build -t quantum-hopper .  # same, reproducibly
 make web && make play                  # browser observatory at http://localhost:4216 (needs emcc)

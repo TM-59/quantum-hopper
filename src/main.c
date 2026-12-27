@@ -7,8 +7,10 @@
 #include <unistd.h>
 
 #include "bloch.h"
+#include "ehrenfest.h"
 #include "gif.h"
 #include "oscillator.h"
+#include "rabi.h"
 #include "render.h"
 #include "slits.h"
 #include "svg.h"
@@ -860,6 +862,351 @@ static int bloch_view(void)
     }
 }
 
+/* Keys one by one and an empty screen until the program ends. Returns 0, or -1. */
+static int raw_screen(void)
+{
+    tcgetattr(STDIN_FILENO, &saved);
+    struct termios raw = saved;
+    raw.c_lflag &= ~((tcflag_t)ICANON | (tcflag_t)ECHO);
+    raw.c_cc[VMIN] = 0;
+    raw.c_cc[VTIME] = 0;
+    tcsetattr(STDIN_FILENO, TCSANOW, &raw);
+    if (atexit(restore) != 0) {
+        restore();
+        return -1;
+    }
+    (void)fputs("\033[2J\033[?25l", stdout);
+    return 0;
+}
+
+static void end_frame(void)
+{
+    struct timespec tick = {0, 50 * 1000000L};
+    (void)fflush(stdout);
+    nanosleep(&tick, NULL);
+}
+
+#define RABI_COLS 78 /* 0.5 units of time to a column */
+#define RABI_ROWS 12
+
+typedef struct {
+    RabiDrive drive;
+    RabiSpin spin;
+    double share[RABI_COLS]; /* probability of the lower state at each column */
+    int used;
+} RabiView;
+
+static int rabi_begin(RabiView *view)
+{
+    view->used = 0;
+    return rabi_start(&view->spin, &view->drive);
+}
+
+static void rabi_run(RabiView *view)
+{
+    if (view->used == RABI_COLS) {
+        return;
+    }
+    view->share[view->used++] = rabi_flipped(&view->spin);
+    for (int k = 0; k < 500; k++) {
+        rabi_step(&view->spin, &view->drive, 0.001);
+    }
+}
+
+static void rabi_frame(const RabiView *view, const char *eol)
+{
+    char rows[RABI_ROWS][RABI_COLS + 1];
+    memset(rows, ' ', sizeof rows);
+    for (int c = 0; c < RABI_COLS; c++) {
+        double curves[2] = {rabi_formula(&view->drive, 0.5 * c), view->share[c]};
+        for (int k = 0; k < (c < view->used ? 2 : 1); k++) {
+            rows[RABI_ROWS - 1 - (int)lround(curves[k] * (RABI_ROWS - 1))][c] = k == 0 ? '.' : 'o';
+        }
+    }
+    for (int r = 0; r < RABI_ROWS; r++) {
+        rows[r][RABI_COLS] = '\0';
+        printf(" %s%s", rows[r], eol);
+    }
+    double off = view->drive.drive - view->drive.splitting, strength = view->drive.strength;
+    double most = strength * strength / (strength * strength + off * off);
+    printf("detuning %+.1f   strength %.1f   field %s   t %.1f%s", off, strength,
+           view->drive.swinging ? "swings along one axis" : "turns", view->spin.time, eol);
+    printf("flipped: %.4f   Rabi's formula: %.4f   at most %.4f%s", rabi_flipped(&view->spin),
+           rabi_formula(&view->drive, view->spin.time), most, eol);
+}
+
+/* Rabi oscillations (handbook S39): drive a spin on or off resonance; o is the spin, . the formula.
+ * Without a terminal it prints the drive on resonance and detuned by its own strength. */
+static int rabi_view(void)
+{
+    static RabiView view = {.drive = {10.0, 10.0, 0.5, 0}};
+    if (rabi_begin(&view) != 0) {
+        return 1;
+    }
+    if (!isatty(STDIN_FILENO)) {
+        for (int k = 0; k < 2; k++) {
+            view.drive.drive = 10.0 + 0.5 * k;
+            if (rabi_begin(&view) != 0) {
+                return 1;
+            }
+            while (view.used < RABI_COLS) {
+                rabi_run(&view);
+            }
+            rabi_frame(&view, "\n");
+        }
+        return 0;
+    }
+    if (raw_screen() != 0) {
+        return 1;
+    }
+    for (;;) {
+        char c;
+        int again = 0;
+        while (read(STDIN_FILENO, &c, 1) == 1) {
+            if (c == 'q') {
+                return 0;
+            }
+            if (c == 'w' || c == 's') {
+                view.drive.drive += c == 'w' ? 0.1 : -0.1;
+            }
+            if ((c == 'd' && view.drive.strength < 1.95) ||
+                (c == 'a' && view.drive.strength > 0.15)) {
+                view.drive.strength += c == 'd' ? 0.1 : -0.1;
+            }
+            if (c == 'f') {
+                view.drive.swinging = !view.drive.swinging;
+            }
+            again = 1;
+        }
+        if (again && rabi_begin(&view) != 0) {
+            return 1;
+        }
+        rabi_run(&view);
+        (void)fputs("\033[H", stdout);
+        rabi_frame(&view, "\033[K\n");
+        puts("w/s detuning  a/d strength  f turning / swinging field  space again  q quit\033[K");
+        end_frame();
+    }
+}
+
+#define PACKET_COLS 78
+#define PACKET_ROWS 9
+
+/* |psi|^2 over [-reach, reach], one column to 1/39 of the reach, as high as `full` allows. */
+typedef struct {
+    double reach, full;
+} PacketScale;
+
+static void packet_rows(const Wave *w, PacketScale scale, char rows[PACKET_ROWS][PACKET_COLS + 1])
+{
+    for (int c = 0; c < PACKET_COLS; c++) {
+        double x = scale.reach * ((c + 0.5) / (0.5 * PACKET_COLS) - 1.0);
+        int j = (int)lround((x - w->x0) / w->dx);
+        double height = 0.0;
+        if (j >= 0 && j < w->n) {
+            height = creal(w->psi[j] * conj(w->psi[j])) / scale.full * PACKET_ROWS;
+        }
+        for (int r = 0; r < PACKET_ROWS; r++) {
+            rows[r][c] = height > PACKET_ROWS - 1 - r + 0.5 ? '#' : ' ';
+        }
+    }
+    for (int r = 0; r < PACKET_ROWS; r++) {
+        rows[r][PACKET_COLS] = '\0';
+    }
+}
+
+typedef struct {
+    Wave wave;
+    double quartic, time;
+    double x, v; /* the classical particle */
+} NewtonView;
+
+static int newton_start(NewtonView *view)
+{
+    view->time = 0.0;
+    view->x = 3.0;
+    view->v = 0.0;
+    if (wave_init(&view->wave, (Grid){1001, -10.0, 0.02, 0.005}) != 0) {
+        return -1;
+    }
+    ehrenfest_well(&view->wave, view->quartic);
+    wave_gaussian(&view->wave, (Packet){3.0, sqrt(0.5), 0.0});
+    return 0;
+}
+
+static double newton_force(const NewtonView *view)
+{
+    return -view->x - view->quartic * view->x * view->x * view->x;
+}
+
+static void newton_run(NewtonView *view, int steps)
+{
+    double dt = view->wave.dt;
+    for (int k = 0; k < steps; k++) {
+        wave_step(&view->wave);
+        view->v += 0.5 * dt * newton_force(view);
+        view->x += dt * view->v;
+        view->v += 0.5 * dt * newton_force(view);
+        view->time += dt;
+    }
+}
+
+static void newton_frame(const NewtonView *view, const char *eol)
+{
+    char rows[PACKET_ROWS][PACKET_COLS + 1];
+    packet_rows(&view->wave, (PacketScale){5.0, 0.6}, rows);
+    for (int r = 0; r < PACKET_ROWS; r++) {
+        printf(" %s%s", rows[r], eol);
+    }
+    double mean = wave_mean_x(&view->wave);
+    char marks[PACKET_COLS + 1];
+    memset(marks, '-', PACKET_COLS);
+    marks[PACKET_COLS] = '\0';
+    const double places[2] = {view->x, mean};
+    for (int k = 0; k < 2; k++) {
+        int c = (int)((places[k] / 5.0 + 1.0) * 0.5 * PACKET_COLS);
+        if (c >= 0 && c < PACKET_COLS) {
+            marks[c] = k == 0 ? 'N' : 'o';
+        }
+    }
+    printf(" %s%s", marks, eol);
+    printf("V = x^2/2 + %.2f x^4/4   t %.2f   o <x> = %+.3f   N Newton's particle %+.3f%s",
+           view->quartic, view->time, mean, view->x, eol);
+    printf("average force %+.3f   force at <x> %+.3f%s", ehrenfest_force(&view->wave),
+           -mean - view->quartic * mean * mean * mean, eol);
+}
+
+/* Ehrenfest's theorem (handbook S40): a packet and a classical particle let go together. Without a
+ * terminal it prints both wells after 12 units of time. */
+static int newton_view(void)
+{
+    static NewtonView view = {.quartic = 0.1};
+    if (!isatty(STDIN_FILENO)) {
+        for (int k = 0; k < 2; k++) {
+            view.quartic = 0.1 * k;
+            if (newton_start(&view) != 0) {
+                return 1;
+            }
+            newton_run(&view, 2400);
+            newton_frame(&view, "\n");
+            wave_free(&view.wave);
+        }
+        return 0;
+    }
+    if (newton_start(&view) != 0 || raw_screen() != 0) {
+        return 1;
+    }
+    for (;;) {
+        char c;
+        int again = 0;
+        while (read(STDIN_FILENO, &c, 1) == 1) {
+            if (c == 'q') {
+                wave_free(&view.wave);
+                return 0;
+            }
+            if ((c == 'w' && view.quartic < 0.29) || (c == 's' && view.quartic > 0.01)) {
+                view.quartic = fmax(0.0, view.quartic + (c == 'w' ? 0.02 : -0.02));
+            }
+            again = 1;
+        }
+        if (again) {
+            wave_free(&view.wave);
+            if (newton_start(&view) != 0) {
+                return 1;
+            }
+        }
+        newton_run(&view, 12);
+        (void)fputs("\033[H", stdout);
+        newton_frame(&view, "\033[K\n");
+        puts("w/s bend the force more / less  space let go again  q quit\033[K");
+        end_frame();
+    }
+}
+
+/* Two free packets: one of width 1 and one squeezed to the chosen width. */
+static int squeeze_start(Wave pair[2], double sigma)
+{
+    const double widths[2] = {1.0, sigma};
+    for (int k = 0; k < 2; k++) {
+        if (wave_init(&pair[k], (Grid){3001, -30.0, 0.02, 0.01}) != 0) {
+            return -1;
+        }
+        wave_gaussian(&pair[k], (Packet){0.0, widths[k], 0.0});
+    }
+    return 0;
+}
+
+static void squeeze_frame(const Wave pair[2], double t, const char *eol)
+{
+    for (int k = 0; k < 2; k++) {
+        char rows[PACKET_ROWS][PACKET_COLS + 1];
+        packet_rows(&pair[k], (PacketScale){10.0, 0.45}, rows);
+        for (int r = 0; r < PACKET_ROWS; r++) {
+            printf(" %s%s", rows[r], eol);
+        }
+        EhrenfestSpread s = ehrenfest_spread(&pair[k]);
+        printf("t %.2f   dx %.3f   dp %.3f   dx dp = %.4f (at least 0.5)%s", t, s.x, s.p, s.x * s.p,
+               eol);
+    }
+}
+
+/* Uncertainty (handbook S41): the narrower a packet starts, the faster it spreads. Without a
+ * terminal it prints the widths 1 and 0.5 at t = 0 and 3. */
+static int squeeze_view(void)
+{
+    static Wave pair[2];
+    double sigma = 0.5, t = 0.0;
+    if (squeeze_start(pair, sigma) != 0) {
+        return 1;
+    }
+    if (!isatty(STDIN_FILENO)) {
+        squeeze_frame(pair, 0.0, "\n");
+        for (int k = 0; k < 300; k++) {
+            wave_step(&pair[0]);
+            wave_step(&pair[1]);
+        }
+        squeeze_frame(pair, 3.0, "\n");
+        wave_free(&pair[0]);
+        wave_free(&pair[1]);
+        return 0;
+    }
+    if (raw_screen() != 0) {
+        return 1;
+    }
+    for (;;) {
+        char c;
+        int again = 0;
+        while (read(STDIN_FILENO, &c, 1) == 1) {
+            if (c == 'q') {
+                wave_free(&pair[0]);
+                wave_free(&pair[1]);
+                return 0;
+            }
+            if ((c == 's' && sigma > 0.35) || (c == 'w' && sigma < 1.95)) {
+                sigma += c == 'w' ? 0.1 : -0.1;
+            }
+            again = 1;
+        }
+        if (again) {
+            wave_free(&pair[0]);
+            wave_free(&pair[1]);
+            t = 0.0;
+            if (squeeze_start(pair, sigma) != 0) {
+                return 1;
+            }
+        }
+        for (int k = 0; k < 3 && t < 7.0; k++) {
+            wave_step(&pair[0]);
+            wave_step(&pair[1]);
+            t += 0.01;
+        }
+        (void)fputs("\033[H", stdout);
+        squeeze_frame(pair, t, "\033[K\n");
+        printf("below: started at %.1f   s/w squeeze / widen  space again  q quit\033[K\n", sigma);
+        end_frame();
+    }
+}
+
 int main(int argc, char **argv)
 {
     if (argc > 1 && strcmp(argv[1], "--headless") == 0) {
@@ -873,6 +1220,15 @@ int main(int argc, char **argv)
     }
     if (argc > 1 && strcmp(argv[1], "--slits") == 0) {
         return slits(argc > 2 ? argv[2] : ".");
+    }
+    if (argc > 1 && strcmp(argv[1], "--rabi") == 0) {
+        return rabi_view();
+    }
+    if (argc > 1 && strcmp(argv[1], "--newton") == 0) {
+        return newton_view();
+    }
+    if (argc > 1 && strcmp(argv[1], "--squeeze") == 0) {
+        return squeeze_view();
     }
     if (argc > 1 && strcmp(argv[1], "--bloch") == 0) {
         return bloch_view();

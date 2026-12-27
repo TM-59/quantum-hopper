@@ -18,6 +18,8 @@ Why the program is correct, from the repository alone: every law, formula and nu
 8. [The finite square well](08-finite-well.md) — bound states as the roots of z tan z and −z cot z against √(z₀² − z²), how many a well holds, the grid's levels by Sturm bisection
 9. [Sweeping through a crossing: the Landau–Zener transition](09-landau-zener.md) — two coupled levels swept at a constant rate, the jump probability exp(−2πΔ²/ħv), following the level against jumping the gap
 10. [Tilting a lattice: Bloch oscillations](10-bloch.md) — a particle hopping along a chain under a constant force: the return after the Bloch period h/(Fa), the swing 4J/F, running away without the force
+11. [A driven spin: Rabi oscillations](11-rabi.md) — drive a spin on or off resonance: the π pulse, the resonance curve, and what a field along one axis changes
+12. [Averages: Ehrenfest's theorem and the uncertainty relation](12-ehrenfest.md) — when the average of a packet follows Newton and when it leaves him; the least product of the spreads and the squeezed packet
 
 ## How the pieces depend on each other
 
@@ -76,6 +78,10 @@ flowchart TD
     S01 --> S37["S37 Landau–Zener transition"]
     S07 --> S38["S38 Bloch oscillations"]
     S08 --> S38
+    S37 --> S39["S39 Rabi oscillations"]
+    S01 --> S40["S40 Ehrenfest theorem"]
+    S02 --> S41["S41 uncertainty and spreading"]
+    S40 --> S41
 ```
 
 ## Coverage: statement → page → figure → code → test
@@ -120,6 +126,9 @@ flowchart TD
 | S36 | Finite well: $z\tan z$, $-z\cot z = \sqrt{z_0^2 - z^2}$; $\lceil 2z_0/\pi\rceil$ bound states | [8](08-finite-well.md) | `figures/well-roots.svg`, `figures/well-count.svg` | `src/well.c#well_levels`, `src/well.c#well_count` | `tests/test_well.c#test_levels_are_the_roots`, `tests/test_well.c#test_number_of_states`, `tests/theory_figs.c#well-e4-30` |
 | S37 | Landau–Zener: jump probability $e^{-2\pi\Delta^2/\hbar v}$ | [9](09-landau-zener.md) | `figures/zener-probability.svg`, `figures/zener-passage.svg`, `figures/zener-levels.svg` | `src/zener.c#zener_lower`, `src/zener.c#zener_advance`, `src/zener.c#zener_upper`, `src/zener.c#zener_norm`, `src/zener.c#zener_sweep` | `tests/test_zener.c#test_jump_probability_follows_the_formula`, `tests/test_zener.c#test_only_the_ratio_matters`, `tests/test_zener.c#test_slow_follows_fast_jumps`, `tests/test_zener.c#test_norm_is_kept`, `tests/test_zener.c#test_levels_are_stationary`, `tests/test_zener.c#test_rejects_bad_input`, `tests/theory_figs.c#zener-worst` |
 | S38 | Bloch oscillations: period $h/(Fa)$, swing $4J/F$ | [10](10-bloch.md) | `figures/bloch-swing.svg`, `figures/bloch-period.svg`, `figures/bloch-return.svg` | `src/bloch.c#bloch_init`, `src/bloch.c#bloch_step`, `src/bloch.c#bloch_position`, `src/bloch.c#bloch_norm`, `src/bloch.c#bloch_return` | `tests/test_bloch.c#test_period_is_h_over_force`, `tests/test_bloch.c#test_swing_is_four_hops_over_force`, `tests/test_bloch.c#test_without_force_it_runs_away`, `tests/test_bloch.c#test_norm_is_kept`, `tests/test_bloch.c#test_rejects_bad_input`, `tests/theory_figs.c#bloch-period-0.2` |
+| S39 | Rabi oscillations: $P=\frac{\Omega^2}{\Omega^2+\delta^2}\sin^2(\frac12\sqrt{\Omega^2+\delta^2}\,t)$ | [11](11-rabi.md) | `figures/rabi-swing.svg`, `figures/rabi-resonance.svg` | `src/rabi.c#rabi_start`, `src/rabi.c#rabi_step`, `src/rabi.c#rabi_flipped`, `src/rabi.c#rabi_norm`, `src/rabi.c#rabi_formula` | `tests/test_rabi.c#test_on_and_off_resonance`, `tests/test_rabi.c#test_pi_pulse`, `tests/test_rabi.c#test_second_order`, `tests/test_rabi.c#test_swinging_field`, `tests/test_rabi.c#test_norm` |
+| S40 | Ehrenfest: $d\langle x\rangle/dt=\langle p\rangle/m$, $d\langle p\rangle/dt=\langle-V'\rangle$ | [12](12-ehrenfest.md) | `figures/ehrenfest-harmonic.svg`, `figures/ehrenfest-quartic.svg` | `src/ehrenfest.c#ehrenfest_well`, `src/ehrenfest.c#ehrenfest_momentum`, `src/ehrenfest.c#ehrenfest_force` | `tests/test_ehrenfest.c#test_theorem_step_by_step`, `tests/test_ehrenfest.c#test_harmonic_packet_is_newtonian`, `tests/test_ehrenfest.c#test_quartic_packet_leaves_newton`, `tests/test_ehrenfest.c#test_continuum_limit` |
+| S41 | Uncertainty $\Delta x\,\Delta p\ge\hbar/2$; a squeezed packet spreads faster | [12](12-ehrenfest.md) | `figures/uncertainty-spread.svg` | `src/ehrenfest.c#ehrenfest_spread` | `tests/test_ehrenfest.c#test_uncertainty`, `tests/test_ehrenfest.c#test_squeezed_spreads_faster` |
 
 Tests named `tests/theory_figs.c#…` are measurements recorded in [figures/values.md](figures/values.md) by `make theory-figs`, not assertions of `make test`. S03, S04, S08, S09, S11, S13 and S33 are covered only that way (S30 partly); turning them into assertions is a follow-up.
 
@@ -139,6 +148,6 @@ What the measurements made visible (none of it is changed here):
 
 ## Reading the source against this table
 
-Functions reviewed for this handbook: every declaration in `src/wave.h`, `src/observer.h`, `src/resonance.h`, `src/wave2d.h`, `src/slits.h`, `src/oscillator.h`, `src/well.h`, `src/zener.h`, `src/bloch.h`, `src/farside.h`, `src/render.h`, `src/svg.h` and `src/gif.h`; the static helpers `h_psi` in `src/wave.c`, `count_below` in `src/oscillator.c`, `valid` and `count_below` in `src/well.c`, `valid` and `mixing` in `src/zener.c`, `weight` in `src/bloch.c` and `region` in `src/observer.c`; `headless`, `sweep_frame`, `sweep_view`, `bloch_start`, `bloch_frame` and `bloch_view` in `src/main.c` (the sweep view only calls the `zener_*` functions, the tilted-chain view the `bloch_*` ones).
+Functions reviewed for this handbook: every declaration in `src/wave.h`, `src/observer.h`, `src/resonance.h`, `src/wave2d.h`, `src/slits.h`, `src/oscillator.h`, `src/well.h`, `src/zener.h`, `src/bloch.h`, `src/rabi.h`, `src/ehrenfest.h`, `src/farside.h`, `src/render.h`, `src/svg.h` and `src/gif.h`; the static helpers `h_psi` in `src/wave.c`, `count_below` in `src/oscillator.c`, `valid` and `count_below` in `src/well.c`, `valid` and `mixing` in `src/zener.c`, `weight` in `src/bloch.c` and `region` in `src/observer.c`; `headless`, `sweep_frame`, `sweep_view`, `bloch_start`, `bloch_frame`, `bloch_view`, `rabi_view`, `newton_view` and `squeeze_view` in `src/main.c` (each view only calls the functions of its own module).
 
 The solver and the program are unchanged by this handbook: it adds `tests/theory_figs.c`, `scripts/theory_check.py`, two Makefile targets and these pages. Page 4 was added with the story layer (`src/farside.c`), which leaves the solver unchanged too. Page 5 was added with the two-barrier experiment: it adds functions to `src/wave.c` and the adapter `src/resonance.c`, and leaves the existing functions, outputs and figures byte for byte unchanged. Page 6 was added with the double slit: a separate 2D solver `src/wave2d.c` and the adapter `src/slits.c`; the 1D solver, its outputs and the earlier figures are unchanged byte for byte.

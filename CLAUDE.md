@@ -13,7 +13,7 @@ It has the terminal version, CSV/SVG/GIF output, and a browser observation scree
   then enable Emscripten and run `make web && node scripts/smoke.cjs` locally.
 - The theory handbook is `docs/theory/`. `make theory-figs` regenerates the figures and the table of measured values from `tests/theory_figs.c`, and `make theory-check`
   fails on gaps in the coverage table (statement → page → figure → function → test), broken links, vanished function names and public functions not listed. When adding a law or rule, add its page, figure and table row in the same PR.
-  Keep the "38 statements" in the README equal to the number of rows in the table.
+  Keep the "41 statements" in the README equal to the number of rows in the table.
 - On phones (width 720px or less, height 500px or less, touch first), every text in the DOM and on the canvas is 14 CSS px or more, and controls are 44 CSS px or more. `make smoke` measures at 390×844 and 844×390. `window.__tmGate` is read only.
 - Format, lint and type-check with `make fmt` / `make check-style` (clang-format, clang-tidy, -Werror, Ruff, mypy strict, Biome, tsc --checkJs; versions in uv.lock and package-lock.json). No suppression comments or exclusions.
   `web/physics.d.mts` holds the types of `dist/physics.mjs` made by `make web` (kept by hand in step with EXPORTED_FUNCTIONS in the Makefile and the C declarations). On machines where the C library headers are not in the default place, use `TIDY_EXTRA="-isystem <dir>"`.
@@ -36,6 +36,14 @@ It has the terminal version, CSV/SVG/GIF output, and a browser observation scree
 ## Bloch oscillations (issue #105)
 
 - `src/bloch.c` steps a packet along a chain of sites with hopping and a constant force by Crank–Nicolson (a tridiagonal solve of its own; `src/wave.c` is unchanged) and measures its position and its return to the initial state. Only `./quantum-hopper --bloch` and page 10 of the handbook (S38) use it.
+
+## Rabi oscillations (issue #107)
+
+- `src/rabi.c` steps a spin ½ in a steady and a turning (or swinging) field by the exact exponential at the middle of each step. Only `./quantum-hopper --rabi` and page 11 of the handbook (S39) use it.
+
+## Ehrenfest's theorem and the uncertainty relation (issues #108 and #109)
+
+- `src/ehrenfest.c` only reads averages (momentum, force, spreads) from a packet that `src/wave.c` moves, and sets up a harmonic or quartic well. The momentum and the force are those of the grid, so the theorem holds to rounding at every step. `./quantum-hopper --newton` and `--squeeze` and page 12 (S40, S41) use it; the width of a free packet itself is S02.
 
 ## Double barrier (M2, issue #2)
 

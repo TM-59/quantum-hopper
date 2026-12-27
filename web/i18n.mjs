@@ -16,7 +16,7 @@ export const OBS = {
     slits: '03 / TWO SLITS',
     notes: 'FIELD NOTES',
     howto: 'How to play',
-    'howto-title': 'How to play',
+    'howto-title': 'Step-by-step cards',
     'howto-close': 'Close',
     'howto-lead':
       'Each walk-through again, step by step. Practise again shows its card once more; it never runs, dials or seals anything, and nothing is saved.',
@@ -209,7 +209,7 @@ export const OBS = {
     slits: '03 / 二重スリット',
     notes: '観測メモ',
     howto: '遊び方',
-    'howto-title': '遊び方',
+    'howto-title': '手順の札',
     'howto-close': '閉じる',
     'howto-lead':
       '導入をもう一度、段ごとに読めます。「もう一度練習」は札をもう一度出すだけで、送る・ダイヤル・封は何もせず、何も保存しません。',

@@ -1,5 +1,6 @@
 import { BgmPlayer, cue } from './bgm.mjs';
 import { coachTick, forget, skip, teach, tellOnce, wasRead } from './coach.mjs';
+import { icons, text } from './help_text.mjs';
 import { startHowTo } from './howto.mjs';
 import { drawMeter } from './hud.mjs';
 import { getLang, obs, setLang } from './i18n.mjs';
@@ -1013,6 +1014,61 @@ function musicFrame() {
 Object.defineProperty(window, 'musicView', {
   get: () => ({ cue: musicCue(), ...music.state() }),
 });
+// ------------------------------------------------------------------ how to play
+// help.js draws the page (a shared file, copied unchanged), help_text.mjs has its words. Whatever was
+// running waits while the page is open and goes on afterwards.
+/** @type {(() => void)[]} */
+let resume = [];
+const onScreen = (/** @type {string} */ id) => {
+  const r = $(id).getBoundingClientRect();
+  return r.width > 0 && r.top >= 0 && r.bottom <= innerHeight;
+};
+const help = window.TmHelp.mount({
+  text,
+  icons,
+  lang: () => lang,
+  setLang: (code) => {
+    if (lang !== code) $('lang').click();
+  },
+  button: () => $(onScreen('help') ? 'help' : 'help-scene'),
+  pause: (on) => {
+    if (!on) {
+      for (const go of resume) go();
+      resume = [];
+      return;
+    }
+    if (engine && !paused && !state.done) {
+      stop();
+      resume.push(() => {
+        paused = false;
+        render();
+      });
+    }
+    for (const [panel, id] of /** @type {const} */ ([
+      [resonance, 'rs-pause'],
+      [slits, 'sl-pause'],
+    ])) {
+      const now = panel?.snapshot;
+      if (!now || now.paused || now.done || !now.time) continue;
+      $(id).click();
+      resume.push(() => $(id).click());
+    }
+  },
+  place: () => [story, fs?.night, fs?.scene, fs?.dial, paused, state?.height, lang],
+  clock: () => (state ? state.time : 0),
+  play: () => {
+    reset(3);
+    const answer = $('story-options').firstElementChild;
+    if (answer instanceof HTMLElement) answer.click();
+  },
+  extra: [
+    {
+      text: { ja: '手順の札をもう一度見る', en: 'See the step-by-step cards again' },
+      run: () => $('howto-open').click(),
+    },
+  ],
+});
+for (const id of ['help', 'help-scene']) $(id).onclick = help.open;
 // Read-only hook for the phone playability check: canvas text sizes in CSS px, the first goal, the next tap.
 const fromScene = (/** @type {Element} */ el) => {
   const c = scene.getBoundingClientRect(),

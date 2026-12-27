@@ -1646,3 +1646,20 @@ body[data-mode="story"] #chart-key {
     box-shadow: inset 0 0 0 4px #6cc4ff40;
   }
 }
+/* How to play: in the top bar, and above the wave for a player who has scrolled down. */
+#help,
+#help-scene {
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 14px;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+@media (max-width: 720px) {
+  .top-actions .about-link {
+    display: none;
+  }
+  #help {
+    padding: 6px 8px;
+  }
+}

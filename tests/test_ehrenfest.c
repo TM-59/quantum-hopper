@@ -24,9 +24,13 @@ static void release(Wave *w, double quartic)
 }
 
 /* A classical particle in the same well, by velocity Verlet. */
-static double classical(double quartic, double t)
+typedef struct {
+    double quartic, until;
+} Fall;
+
+static double classical(Fall fall)
 {
-    double x = 3.0, v = 0.0, dt = t / 20000.0;
+    double quartic = fall.quartic, x = 3.0, v = 0.0, dt = fall.until / 20000.0;
     for (int k = 0; k < 20000; k++) {
         v -= 0.5 * dt * (x + quartic * x * x * x);
         x += dt * v;
@@ -104,7 +108,7 @@ static void test_quartic_packet_leaves_newton(void)
     for (int k = 1; k <= 2400; k++) {
         wave_step(&w);
         if (k % 100 == 0) {
-            worst = fmax(worst, fabs(wave_mean_x(&w) - classical(0.1, k * w.dt)));
+            worst = fmax(worst, fabs(wave_mean_x(&w) - classical((Fall){0.1, k * w.dt})));
         }
     }
     (void)printf("quartic: largest distance from Newton %.3f\n", worst);

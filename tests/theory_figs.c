@@ -1946,11 +1946,12 @@ static void fig_rabi(void)
          "probability", 121, lines, 3);
 }
 
-/* <x> of a packet let go at 3 in x^2 / 2 + quartic x^4 / 4 into packet[], Newton's particle into
+/* <x> of a packet let go at 3 in x^2 / 2 + quartic x^4 / 4 into lines[0], Newton's particle into
  * newton[], 241 times from 0 to 24; returns the largest gap of the theorem for <p>, taken over 0.1.
  */
-static double swing(double quartic, float *packet, float *newton)
+static double swing(double quartic, float *const lines[2])
 {
+    float *packet = lines[0], *newton = lines[1];
     Wave w;
     if (wave_init(&w, (Grid){1001, -10.0, 0.02, 0.005}) != 0) {
         exit(1);
@@ -1979,12 +1980,13 @@ static double swing(double quartic, float *packet, float *newton)
 static void fig_ehrenfest(void)
 {
     static float packet[241], newton[241];
-    (void)swing(0.0, packet, newton);
+    float *const lines[2] = {packet, newton};
+    (void)swing(0.0, lines);
     Series even[] = {{"average place of the packet", packet, "#1f77b4"},
                      {"Newton's particle", newton, "#d62728"}};
     plot("ehrenfest-harmonic.svg", "Force in proportion to x: the packet follows Newton", "time t",
          "x", 241, even, 2);
-    double worst = swing(0.1, packet, newton);
+    double worst = swing(0.1, lines);
     plot("ehrenfest-quartic.svg", "With 0.1 x^4 / 4 added the packet leaves Newton's orbit",
          "time t", "x", 241, even, 2);
     value("ehrenfest-impulse",

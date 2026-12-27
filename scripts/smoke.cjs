@@ -645,9 +645,9 @@ async function run() {
   };
   // Before: the original terminal frame, captured as text.
   const before = await context.newPage();
-  const terminal = execFileSync('./quantum-wave-hopper', ['--snapshot'], { encoding: 'utf8' });
+  const terminal = execFileSync('./quantum-hopper', ['--snapshot'], { encoding: 'utf8' });
   await before.setContent(
-    '<html lang="en"><body style="margin:0;background:#080a18;color:#dce8e9;padding:40px"><p style="font:16px monospace">Original terminal output / ./quantum-wave-hopper --snapshot</p><pre style="font:16px/1.3 monospace"></pre></body></html>',
+    '<html lang="en"><body style="margin:0;background:#080a18;color:#dce8e9;padding:40px"><p style="font:16px monospace">Original terminal output / ./quantum-hopper --snapshot</p><pre style="font:16px/1.3 monospace"></pre></body></html>',
   );
   await before.locator('pre').evaluate((el, text) => (el.textContent = text), terminal);
   await capture(before, 'before-terminal');

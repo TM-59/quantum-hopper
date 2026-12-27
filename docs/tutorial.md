@@ -54,7 +54,7 @@ the screen is the brightness computed from the wave's transverse momentum, and t
 
 ## How-to page and practising again (B5 #75)
 
-The page opened by "? How to play" below Hop's guide in the observatory (`web/howto.mjs`, `<dialog id="howto">`).
+The page opened by "? Step-by-step cards" below Hop's guide in the observatory (`web/howto.mjs`, `<dialog id="howto">`).
 
 | State | What the page shows | Can you go on |
 | -- | -- | -- |

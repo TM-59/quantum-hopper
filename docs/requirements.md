@@ -26,6 +26,10 @@ Tests: `test_zener`.
 Bloch oscillations (`src/bloch.c`): a packet on a tilted chain returns to its initial state (probability above 0.999) after a time within 0.2 % of 2π/F for three forces and two hopping amplitudes, swings out by 4J/F within 0.1 %, runs away at 2J without the force, and keeps the total probability within 1e-10.
 Tests: `test_bloch`.
 
+### REQ-rabi
+Rabi oscillations (`src/rabi.c`): the probability of a flipped spin within 1e-4 of the formula at every step for six detunings, a π pulse flips the spin within 1e-6, second-order convergence, and a field along one axis within 2Ω/ω of the formula.
+Tests: `test_rabi`.
+
 ### REQ-resonance
 Two barriers: transfer matrices against the closed forms, T + R = 1, full transmission at the resonances, the Breit–Wigner line,
 packets on resonance within 1 % and decay at Γ₁ within 3 %, in the browser adapter.

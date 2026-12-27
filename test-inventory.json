@@ -16,6 +16,7 @@
         "REQ-finite-well",
         "REQ-landau-zener",
         "REQ-oscillator",
+        "REQ-rabi",
         "REQ-resonance",
         "REQ-wave-physics"
       ],

@@ -1,5 +1,5 @@
-/* Rabi oscillations (handbook S39) against the formula. Expectations and tolerances are fixed before the
- * model is written; every comparison is written so that NaN fails. */
+/* Rabi oscillations (handbook S39) against the formula. Expectations and tolerances are fixed
+ * before the model is written; every comparison is written so that NaN fails. */
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -95,7 +95,8 @@ static void test_norm(void)
 static void test_invalid_drives(void)
 {
     RabiSpin spin;
-    const RabiDrive good = {1.0, 1.0, 0.0, 0}, negative = {1.0, 1.0, -0.1, 0}, none = {NAN, 1.0, 0.1, 0};
+    const RabiDrive good = {1.0, 1.0, 0.0, 0}, negative = {1.0, 1.0, -0.1, 0},
+                    none = {NAN, 1.0, 0.1, 0};
     /* A refusal counts only when a good drive is accepted. */
     int accepted = rabi_start(&spin, &good) == 0;
     CHECK(accepted && rabi_formula(&good, 3.0) == 0.0);

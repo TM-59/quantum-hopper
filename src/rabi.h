@@ -16,8 +16,8 @@ typedef struct {
     double time;
 } RabiSpin;
 
-/* The spin in the upper state at t = 0. Returns 0, or -1 for a drive with a negative strength or a value
- * that is not finite. */
+/* The spin in the upper state at t = 0. Returns 0, or -1 for a drive with a negative strength or a
+ * value that is not finite. */
 int rabi_start(RabiSpin *spin, const RabiDrive *drive);
 void rabi_step(RabiSpin *spin, const RabiDrive *drive, double dt);
 

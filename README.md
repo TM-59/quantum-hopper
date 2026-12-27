@@ -1,4 +1,4 @@
-# quantum-wave-hopper
+# quantum-hopper
 
 Steer a quantum wave packet at a potential barrier and tune how much tunnels through. A C11 solver for the 1D time-dependent Schrödinger equation (Crank–Nicolson, unitary) with a terminal view.
 
@@ -49,7 +49,7 @@ Below the observatory a second experiment puts two barriers (height 1, width 1, 
 
 ![two barriers on a phone](docs/images/two-barriers-mobile.jpg)
 
-The transmission is computed by transfer matrices (`layers_transmission`) and checked against an independent Fabry–Pérot closed form (4e-15). Simulated packets match the packet-averaged line within 0.4 % at 19 energies, and the decay rate measured from the time evolution matches Γ₁ within 1.3 %. The terminal writes the line and the simulated points with `./quantum-wave-hopper --resonance docs`:
+The transmission is computed by transfer matrices (`layers_transmission`) and checked against an independent Fabry–Pérot closed form (4e-15). Simulated packets match the packet-averaged line within 0.4 % at 19 energies, and the decay rate measured from the time evolution matches Γ₁ within 1.3 %. The terminal writes the line and the simulated points with `./quantum-hopper --resonance docs`:
 
 ![resonance](docs/resonance.svg)
 
@@ -67,7 +67,7 @@ At λ = 2.5, d = 8.8, a = 2.2 the first bright fringe sits at 28.7 on the screen
 
 ![two slits on a phone](docs/images/two-slits-mobile.jpg)
 
-The terminal writes the screen for two slits, one slit and watched, and an animation of the wave with particles landing, with `./quantum-wave-hopper --slits docs`:
+The terminal writes the screen for two slits, one slit and watched, and an animation of the wave with particles landing, with `./quantum-hopper --slits docs`:
 
 ![slits](docs/slits.svg)
 ![slits animation](docs/slits.gif)
@@ -77,17 +77,17 @@ The theory is page 6 of the [handbook](docs/theory/06-double-slit.md).
 ## Run
 
 ```sh
-make && ./quantum-wave-hopper          # interactive
-./quantum-wave-hopper --snapshot       # one frame, no terminal needed
-./quantum-wave-hopper --gif docs/demo.gif  # scripted tunnelling run as an animated GIF
-./quantum-wave-hopper --resonance docs     # two barriers: docs/resonance.svg and docs/resonance.csv
-./quantum-wave-hopper --slits docs         # double slit: docs/slits.svg, docs/slits.csv and docs/slits.gif
-./quantum-wave-hopper --oscillator         # kick a packet (k / j) in a parabolic well and watch it swing
-./quantum-wave-hopper --well               # deepen (w / s) or widen (a / z) a square well and watch bound states appear
-./quantum-wave-hopper --sweep              # sweep two levels through their avoided crossing faster (f) or slower (s): jump or follow
-./quantum-wave-hopper --bloch              # tilt a chain of sites more (w) or less (s): the packet swings out and comes back
+make && ./quantum-hopper          # interactive
+./quantum-hopper --snapshot       # one frame, no terminal needed
+./quantum-hopper --gif docs/demo.gif  # scripted tunnelling run as an animated GIF
+./quantum-hopper --resonance docs     # two barriers: docs/resonance.svg and docs/resonance.csv
+./quantum-hopper --slits docs         # double slit: docs/slits.svg, docs/slits.csv and docs/slits.gif
+./quantum-hopper --oscillator         # kick a packet (k / j) in a parabolic well and watch it swing
+./quantum-hopper --well               # deepen (w / s) or widen (a / z) a square well and watch bound states appear
+./quantum-hopper --sweep              # sweep two levels through their avoided crossing faster (f) or slower (s): jump or follow
+./quantum-hopper --bloch              # tilt a chain of sites more (w) or less (s): the packet swings out and comes back
 make test && make plots                # unit tests and docs/*.svg
-docker build -t quantum-wave-hopper .  # same, reproducibly
+docker build -t quantum-hopper .  # same, reproducibly
 make web && make play                  # browser observatory at http://localhost:4216 (needs emcc)
 make smoke                             # native/WASM comparison, real controls, the story played to both endings, screenshots (needs Playwright)
 make story && make story-check         # the story bench: regenerate docs/narrative, or compare it byte for byte

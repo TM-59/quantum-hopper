@@ -1,4 +1,4 @@
-# Reproducible build and test environment: docker build -t quantum-wave-hopper .
+# Reproducible build and test environment: docker build -t quantum-hopper .
 # Base image updates are picked up by Dependabot (docker).
 FROM debian:13-slim
 
@@ -9,4 +9,4 @@ WORKDIR /src
 COPY . .
 RUN make test && make plots
 
-CMD ["./quantum-wave-hopper"]
+CMD ["./quantum-hopper"]

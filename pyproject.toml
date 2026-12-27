@@ -1,6 +1,6 @@
 # Style tools for the C code and the Python scripts under scripts/, pinned by uv.lock.
 [project]
-name = "quantum-wave-hopper-style"
+name = "quantum-hopper-style"
 version = "0.1.0"
 requires-python = ">=3.14"
 

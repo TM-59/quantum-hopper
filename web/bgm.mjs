@@ -1,4 +1,4 @@
-// Background music for the browser view (M63 #29, parent TM-59/project-context#598).
+// Background music for the browser view (M63 #29).
 // Ballad base, a separate pulse track for the nights of the far-side story, quiet story music for
 // the scenes and an ending track. Tracks are original ACE-Step 1.5 (MIT) renders gated by
 // scripts/bgm_bake.py (docs/bgm.md). Nothing is fetched before the first press, so the first load

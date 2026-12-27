@@ -28,6 +28,10 @@ $H'=\tfrac\hbar2(-\delta\,\sigma_z+\Omega\,\sigma_x)$. It turns the spin about a
 gives the formula. The code does not change the frame: it follows $H(t)$ in the laboratory with the exact
 exponential of $H$ at the middle of each step, which keeps the norm to rounding and is of second order in the step.
 
+![Probability of the lower state against time: on resonance it reaches 1, detuned by the strength ½, detuned by 1.5 a tenth](figures/rabi-swing.svg)
+
+![Largest probability against the detuning: the turning field lies on the formula, a field along one axis slightly above it on the low side](figures/rabi-resonance.svg)
+
 **Code.** `rabi_start`, `rabi_step` and `rabi_flipped` (the spin in the laboratory frame), `rabi_formula` (the probability above) and
 `rabi_norm` in `src/rabi.c`. `./quantum-hopper --rabi` drives a spin.
 
@@ -35,4 +39,4 @@ exponential of $H$ at the middle of each step, which keeps the norm to rounding 
 probability is within ${}10^{-4}$ of the formula at every step up to $t=60$. `test_pi_pulse`: after $\pi/\Omega$ on resonance the spin is flipped within
 ${}10^{-6}$, after twice that back within ${}10^{-6}$. `test_second_order`: half the step gives a quarter of the error within 5 %.
 `test_swinging_field`: a field along one axis stays within $2\Omega/\omega$ of the formula and differs from it by more than ${}10^{-3}$. `test_norm`: the total
-probability is 1 within ${}10^{-11}$. `test_invalid_drives` checks the refusals.
+probability is 1 within ${}10^{-11}$. `test_invalid_drives` checks the refusals. Measured: `rabi-gap-0.0`, `rabi-gap-0.5` and `rabi-gap-1.5`.

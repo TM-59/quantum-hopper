@@ -24,13 +24,17 @@ continuum by terms of the order $\Delta x^2$.
 $\langle x\rangle$ and $\langle p\rangle$ of the difference operators. A Crank–Nicolson step $\psi_{n+1}-\psi_n=-i\Delta t H\bar\psi$ with $\bar\psi=(\psi_n+\psi_{n+1})/2$ changes
 every average by exactly $-i\Delta t\langle\bar\psi|[A,H]|\bar\psi\rangle$, so the theorem holds for the numbers of the program to rounding, not only for small steps.
 
+![In a well with the force in proportion to x the average place of the packet lies on Newton's orbit](figures/ehrenfest-harmonic.svg)
+
+![With a quartic term the packet spreads over the well, its average swings less and less while Newton's particle goes on](figures/ehrenfest-quartic.svg)
+
 **Code.** `ehrenfest_well` (the well $x^2/2+\lambda x^4/4$), `ehrenfest_momentum` and `ehrenfest_force` (the two averages on the grid) in
 `src/ehrenfest.c`; `wave_mean_x` of S02. `./quantum-hopper --newton` lets a packet and a classical particle swing side by side.
 
 **Tests.** `tests/test_ehrenfest.c`. `test_theorem_step_by_step`: for $\lambda$ = 0, 0.02 and 0.1 the changes of $\langle x\rangle$ and $\langle p\rangle$ in each of 1000 steps are those of the
 averages at the middle of the step within ${}10^{-6}$ per unit of time. `test_harmonic_packet_is_newtonian`: for $\lambda=0$ the packet stays within ${}10^{-2}$ of
 $3\cos t$ for one swing. `test_quartic_packet_leaves_newton`: for $\lambda=0.1$ it is more than 0.3 away from the classical
-particle within 12 units of time, while the theorem still holds. `test_continuum_limit`: the grid's force differs from the average of $-V'$ four times less on half the spacing, within 5 %.
+particle within 12 units of time, while the theorem still holds. `test_continuum_limit`: the grid's force differs from the average of $-V'$ four times less on half the spacing, within 5 %. Measured: `ehrenfest-impulse`.
 
 ## S41 — Uncertainty: Δx Δp ≥ ħ/2, and a squeezed packet spreads faster
 
@@ -49,7 +53,9 @@ energy, whose waves near the spacing are slower than in the continuum (S03), so 
 when the two are proportional, that is, for a Gaussian. Free motion changes the phase of every momentum and not its share, so $\Delta p$ stands
 still, while each momentum moves with its own speed and pulls the packet apart with $\Delta p\,t$.
 
+![Width against time: the packet that started at 0.5 overtakes the one that started at 1 at t = 1 and the one at 2 at t = 2](figures/uncertainty-spread.svg)
+
 **Code.** `ehrenfest_spread` ($\Delta x$ and $\Delta p$) in `src/ehrenfest.c`. `./quantum-hopper --squeeze` lets a narrow and a wide packet spread.
 
 **Tests.** `test_uncertainty`: for $\sigma$ = 0.5, 1 and 2 at $t$ = 0, 1, 2 and 4 the width is within 0.5 % of the formula, the product within 0.5 % of its formula
-and nowhere below 0.4975. `test_squeezed_spreads_faster`: at $t=6$ the packet with $\sigma=0.5$ has become wider than the one with $\sigma=1$, though it started half as wide.
+and nowhere below 0.4975. `test_squeezed_spreads_faster`: at $t=6$ the packet with $\sigma=0.5$ has become wider than the one with $\sigma=1$, though it started half as wide. Measured: `uncertainty-0.5-t4`, `uncertainty-1.0-t4` and `uncertainty-2.0-t4`.

@@ -156,3 +156,13 @@ Units: hbar = m = 1. The last column is the relative error; where the theory col
 | `bloch-swing` | farthest mean position, force 0.2, hop 1 (theory 4 J / F exp(-1 / (8 sigma^2))) | 19.930675 | 19.930676 | 4.20e-08 |
 | `bloch-norm` | largest abs(total probability - 1) over 1.2 periods, force 0.2 (limit 1e-10) | 5.4733995e-14 | 0 | 5.47e-14 |
 | `bloch-free` | mean position after 20 time units without force, wavenumber pi / 2 (theory 2 J t exp(-1 / (8 sigma^2))) | 39.861325 | 39.861352 | 6.85e-07 |
+| `rabi-gap-0.0` | largest difference from Rabi's formula up to t = 40, detuning 0.0 | 3.8038628e-05 | 0 | 3.80e-05 |
+| `rabi-gap-0.5` | largest difference from Rabi's formula up to t = 40, detuning 0.5 | 1.6336682e-05 | 0 | 1.63e-05 |
+| `rabi-gap-1.5` | largest difference from Rabi's formula up to t = 40, detuning 1.5 | 1.9977348e-06 | 0 | 2.00e-06 |
+| `ehrenfest-impulse` | change of <p> over 0.1 minus the impulse of the average force (trapezoid rule), quartic well | 0.00045841332 | 0 | 4.58e-04 |
+| `uncertainty-0.5-t0` | dx dp of a free packet of width 0.5 at t = 0 | 0.499975 | 0.5 | 5.00e-05 |
+| `uncertainty-0.5-t4` | dx dp of a free packet of width 0.5 at t = 4 | 4.0297622 | 4.0311289 | 3.39e-04 |
+| `uncertainty-1.0-t0` | dx dp of a free packet of width 1.0 at t = 0 | 0.49999375 | 0.5 | 1.25e-05 |
+| `uncertainty-1.0-t4` | dx dp of a free packet of width 1.0 at t = 4 | 1.1179701 | 1.118034 | 5.72e-05 |
+| `uncertainty-2.0-t0` | dx dp of a free packet of width 2.0 at t = 0 | 0.49999844 | 0.5 | 3.12e-06 |
+| `uncertainty-2.0-t4` | dx dp of a free packet of width 2.0 at t = 4 | 0.55901381 | 0.55901699 | 5.70e-06 |

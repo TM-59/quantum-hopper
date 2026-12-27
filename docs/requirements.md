@@ -30,6 +30,10 @@ Tests: `test_bloch`.
 Rabi oscillations (`src/rabi.c`): the probability of a flipped spin within 1e-4 of the formula at every step for six detunings, a π pulse flips the spin within 1e-6, second-order convergence, and a field along one axis within 2Ω/ω of the formula.
 Tests: `test_rabi`.
 
+### REQ-ehrenfest
+Averages of a packet (`src/ehrenfest.c`): ⟨x⟩ and ⟨p⟩ follow Ehrenfest's theorem within 1e-6 at every step in three wells, a packet in a quartic well leaves Newton's orbit, ΔxΔp ≥ ħ/2, and a narrower packet spreads faster.
+Tests: `test_ehrenfest`.
+
 ### REQ-resonance
 Two barriers: transfer matrices against the closed forms, T + R = 1, full transmission at the resonances, the Breit–Wigner line,
 packets on resonance within 1 % and decay at Γ₁ within 3 %, in the browser adapter.

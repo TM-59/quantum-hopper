@@ -12,6 +12,7 @@
       "requirements": [
         "REQ-bloch",
         "REQ-double-slit",
+        "REQ-ehrenfest",
         "REQ-far-side",
         "REQ-finite-well",
         "REQ-landau-zener",

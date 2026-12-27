@@ -5,6 +5,7 @@ test_well
 test_zener
 test_bloch
 test_rabi
+test_ehrenfest
 test_gif
 test_observer
 build/

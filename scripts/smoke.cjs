@@ -557,6 +557,19 @@ async function howToPlay(newPage, origin) {
     'a new tab has read nothing',
   );
   await page.locator('#howto-close').click();
+  // How to play stops a running packet and gives it back when the page closes.
+  await page.locator('#launch').click();
+  await page.clock.runFor(200);
+  const held = (await snapshot(page)).time;
+  await page.locator('#help').click();
+  check(await page.locator('#tmhelp').isVisible(), 'How to play opens the page');
+  check((await page.locator('#tmhelp svg').count()) === 5, 'the page shows one picture per step');
+  await page.clock.runFor(1000);
+  check((await snapshot(page)).time === held, 'the packet waits while the page is open');
+  await page.keyboard.press('Escape');
+  await page.clock.runFor(500);
+  check(await page.locator('#tmhelp').isHidden(), 'Escape closes the page');
+  check((await snapshot(page)).time > held, 'the packet goes on after the page closes');
   await page.locator('#coach-skip').click();
   await page.clock.runFor(100);
   await page.locator('#howto-open').click();
@@ -1166,7 +1179,7 @@ async function run() {
     const rect = await el.boundingBox();
     check(rect && rect.width >= 44 && rect.height >= 44, 'buttons have 44px touch target');
   }
-  for (const sel of ['a.brand', 'a.about-link']) {
+  for (const sel of ['a.brand', '#help']) {
     const box = await mobile.locator(sel).boundingBox();
     check(
       box && box.width >= 44 && box.height >= 44,
@@ -1293,7 +1306,7 @@ async function run() {
       'landscape buttons have 44px touch target',
     );
   }
-  for (const sel of ['a.brand', 'a.about-link']) {
+  for (const sel of ['a.brand', '#help']) {
     const box = await mobile.locator(sel).boundingBox();
     check(
       box && box.width >= 44 && box.height >= 44,

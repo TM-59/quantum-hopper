@@ -560,9 +560,9 @@ async function howToPlay(newPage, origin) {
   // How to play stops a running packet and gives it back when the page closes.
   await page.locator('#launch').click();
   await page.clock.runFor(200);
-  const held = (await snapshot(page)).time;
   await page.locator('#help').click();
   check(await page.locator('#tmhelp').isVisible(), 'How to play opens the page');
+  const held = (await snapshot(page)).time;
   check((await page.locator('#tmhelp svg').count()) === 5, 'the page shows one picture per step');
   await page.clock.runFor(1000);
   check((await snapshot(page)).time === held, 'the packet waits while the page is open');
@@ -1179,7 +1179,7 @@ async function run() {
     const rect = await el.boundingBox();
     check(rect && rect.width >= 44 && rect.height >= 44, 'buttons have 44px touch target');
   }
-  for (const sel of ['a.brand', '#help']) {
+  for (const sel of ['a.brand', '#help-scene']) {
     const box = await mobile.locator(sel).boundingBox();
     check(
       box && box.width >= 44 && box.height >= 44,

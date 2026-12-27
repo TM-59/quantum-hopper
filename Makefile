@@ -9,7 +9,7 @@ EMCC    ?= emcc
 PYTHON  ?= python3
 PORT    ?= 4216
 
-.PHONY: all test bench story story-check web play smoke plots clean theory-figs theory-check
+.PHONY: all test bench story story-check web play smoke help-check plots clean theory-figs theory-check
 all: quantum-hopper
 
 quantum-hopper: $(SRC) src/main.c
@@ -95,7 +95,7 @@ bench: test_observer test_resonance test_slits
 	./test_slits --trace > build/slits-trace.csv
 
 web: dist/physics.mjs
-	cp web/index.html web/style.css web/app.mjs web/story.mjs web/resonance.mjs web/slits.mjs web/bgm.mjs web/i18n.mjs web/reach.mjs web/hud.mjs web/coach.mjs web/lessons.mjs web/labcoach.mjs web/howto.mjs dist/
+	cp web/index.html web/style.css web/app.mjs web/story.mjs web/resonance.mjs web/slits.mjs web/bgm.mjs web/i18n.mjs web/reach.mjs web/hud.mjs web/coach.mjs web/lessons.mjs web/labcoach.mjs web/howto.mjs web/help.js web/help_text.mjs dist/
 	mkdir -p dist/bgm
 	cp web/bgm/* dist/bgm/
 	mkdir -p dist/art
@@ -111,7 +111,11 @@ dist/physics.mjs: src/wave.c src/observer.c src/wave.h src/observer.h src/farsid
 play: web
 	$(PYTHON) -m http.server $(PORT) --bind 127.0.0.1 --directory dist
 
-smoke: web bench quantum-hopper
+# Compares the how-to-play page's numbers and button names with the sources.
+help-check:
+	node scripts/help-check.cjs
+
+smoke: web bench quantum-hopper help-check
 	node scripts/smoke.cjs
 
 # Regenerates the CSV and the SVG charts shown in the README.

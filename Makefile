@@ -10,9 +10,9 @@ PYTHON  ?= python3
 PORT    ?= 4216
 
 .PHONY: all test bench story story-check web play smoke plots clean theory-figs theory-check
-all: quantum-wave-hopper
+all: quantum-hopper
 
-quantum-wave-hopper: $(SRC) src/main.c
+quantum-hopper: $(SRC) src/main.c
 	$(CC) $(CFLAGS) $(POSIX) -o $@ $^ $(LDLIBS)
 
 test_wave: $(SRC) tests/test_wave.c
@@ -103,16 +103,16 @@ dist/physics.mjs: src/wave.c src/observer.c src/wave.h src/observer.h src/farsid
 play: web
 	$(PYTHON) -m http.server $(PORT) --bind 127.0.0.1 --directory dist
 
-smoke: web bench quantum-wave-hopper
+smoke: web bench quantum-hopper
 	node scripts/smoke.cjs
 
 # Regenerates the CSV and the SVG charts shown in the README.
-plots: quantum-wave-hopper
+plots: quantum-hopper
 	mkdir -p docs
-	./quantum-wave-hopper --headless docs
-	./quantum-wave-hopper --gif docs/demo.gif
-	./quantum-wave-hopper --resonance docs
-	./quantum-wave-hopper --slits docs
+	./quantum-hopper --headless docs
+	./quantum-hopper --gif docs/demo.gif
+	./quantum-hopper --resonance docs
+	./quantum-hopper --slits docs
 	head -c6 docs/demo.gif | grep -q GIF89a
 
 # Regenerates the plotted figures and the measured-values table of docs/theory (one command).
@@ -128,7 +128,7 @@ theory-check:
 	python3 scripts/theory_check.py
 
 clean:
-	rm -f quantum-wave-hopper test_wave test_oscillator test_well test_zener test_bloch test_gif test_observer test_resonance test_slits test_farside story_bench theory_figs
+	rm -f quantum-hopper test_wave test_oscillator test_well test_zener test_bloch test_gif test_observer test_resonance test_slits test_farside story_bench theory_figs
 	rm -rf build dist
 
 # ---- M61: local-only test standard (~/project-context/rules/test-standard.json) ----

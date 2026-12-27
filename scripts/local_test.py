@@ -44,9 +44,9 @@ def check_arguments(argv: list[str]) -> str:
         reason = "usage: local_test.py all|unit|trace|perf|e2e"
         raise UsageError(reason)
     root = Path.cwd().resolve()
-    expected = Path(os.environ.get("DEV_DIR", str(Path.home() / "dev"))) / "quantum-wave-hopper"
+    expected = Path(os.environ.get("DEV_DIR", str(Path.home() / "dev"))) / "quantum-hopper"
     if root != expected.resolve():
-        reason = "local_test requires the inventory checkout at DEV_DIR/quantum-wave-hopper"
+        reason = "local_test requires the inventory checkout at DEV_DIR/quantum-hopper"
         raise UsageError(reason)
     return argv[1]
 
@@ -66,12 +66,12 @@ def git_state(git: str) -> tuple[str, bool]:
 
 def collect(store: Path, output: Path) -> dict[str, Any]:
     """Copy the runner's reports out of its scratch store and return its summary."""
-    saved = store / "quantum-wave-hopper/summary.json"
+    saved = store / "quantum-hopper/summary.json"
     if not saved.is_file():
         message = "common runner did not publish a summary"
         raise RunnerError(message)
     data: dict[str, Any] = json.loads(saved.read_text())
-    source = store / "quantum-wave-hopper" / data["run_id"]
+    source = store / "quantum-hopper" / data["run_id"]
     reports = source / "test-results" / data["run_id"]
     destination = output / data["run_id"]
     destination.mkdir()
@@ -97,7 +97,7 @@ def main() -> int:
     summary: dict[str, Any] = {
         "schema_version": 1,
         "run_id": run_id,
-        "repository": "TM-59/quantum-wave-hopper",
+        "repository": "TM-59/quantum-hopper",
         "commit": commit,
         "dirty": dirty,
         "started_at": now.isoformat(),
@@ -134,7 +134,7 @@ def main() -> int:
     command = [
         sys.executable,
         str(context / "bin/tm-test.py"),
-        "quantum-wave-hopper",
+        "quantum-hopper",
         "--seed",
         "42",
     ]

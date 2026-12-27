@@ -22,6 +22,6 @@ The code does not use the transcendental equations. It finds the eigenvalues of 
 
 ![Bound states against the well strength z0: the grid's count (blue) on the staircase ⌈2z0/π⌉ (red), a new state at each multiple of π/2](figures/well-count.svg)
 
-**Code.** `well_levels` (the bound states of the grid Hamiltonian) and `well_count` (how many levels lie below zero) in `src/well.c`; `./quantum-wave-hopper --well` draws them.
+**Code.** `well_levels` (the bound states of the grid Hamiltonian) and `well_count` (how many levels lie below zero) in `src/well.c`; `./quantum-hopper --well` draws them.
 
 **Tests.** `test_levels_are_the_roots` in `tests/test_well.c`: for $V_0 = 10$ and $V_0 = 30$ with $a = 1$, on $\Delta x = 0.005$ over $[-10, 10]$, every bound state is within ${}10^{-3}V_0$ of the root of its transcendental equation, found by bisection on its own branch (at least 8 states compared). `test_number_of_states`: the grid has $\lceil 2z_0/\pi\rceil$ levels below zero for six depths. `test_rejects_bad_well`: a non-positive depth or width, or a bad grid, is refused. All comparisons fail on NaN. Measured for ${}V_0 = 30$: `well-e0-30` = −29.033538 against the root −29.033494, `well-e4-30` = −6.975483 against −6.973316 (the error grows with the state's kinetic energy, ${}7\times10^{-5}V_0$ here), and `well-count-60` = 7 states for ${}V_0 = 60$.

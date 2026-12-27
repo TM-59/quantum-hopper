@@ -3,8 +3,10 @@
  * same solver (src/wave.c) and browser adapter (src/observer.c) the program uses; nothing here
  * changes them. */
 #include "../src/bloch.h"
+#include "../src/ehrenfest.h"
 #include "../src/observer.h"
 #include "../src/oscillator.h"
+#include "../src/rabi.h"
 #include "../src/resonance.h"
 #include "../src/slits.h"
 #include "../src/svg.h"
@@ -1883,6 +1885,149 @@ static void fig_bloch(void)
           bloch_position(&chain), 40.0 * exp(-1.0 / 288.0));
 }
 
+static void fig_rabi(void)
+{
+    static float on[401], half[401], off[401], theory[401];
+    float *const curves[] = {on, half, off};
+    const double offs[] = {0.0, 0.5, 1.5};
+    for (int i = 0; i < 3; i++) {
+        RabiDrive drive = {10.0, 10.0 + offs[i], 0.5, 0};
+        RabiSpin spin;
+        if (rabi_start(&spin, &drive) != 0) {
+            exit(1);
+        }
+        double worst = 0.0;
+        for (int k = 0; k <= 400; k++) {
+            xs[k] = (float)spin.time;
+            curves[i][k] = (float)rabi_flipped(&spin);
+            worst = fmax(worst, fabs(rabi_flipped(&spin) - rabi_formula(&drive, spin.time)));
+            for (int step = 0; step < 100; step++) {
+                rabi_step(&spin, &drive, 0.001);
+            }
+        }
+        char id[32], what[96];
+        (void)snprintf(id, sizeof id, "rabi-gap-%.1f", offs[i]);
+        (void)snprintf(what, sizeof what,
+                       "largest difference from Rabi's formula up to t = 40, detuning %.1f",
+                       offs[i]);
+        value(id, what, worst, 0.0);
+    }
+    Series swings[] = {{"on resonance", on, "#d62728"},
+                       {"detuned by the strength 0.5", half, "#1f77b4"},
+                       {"detuned by 1.5", off, "#7f7f7f"}};
+    plot("rabi-swing.svg", "A driven spin: probability of the lower state (strength 0.5)", "time t",
+         "probability", 401, swings, 3);
+
+    /* The largest probability reached against the detuning, for the turning and the swinging field.
+     */
+    static float turning[121], swinging[121];
+    for (int k = 0; k <= 120; k++) {
+        double detuning = 0.025 * (k - 60);
+        xs[k] = (float)detuning;
+        theory[k] = (float)(0.25 / (0.25 + detuning * detuning));
+        for (int kind = 0; kind < 2; kind++) {
+            RabiDrive drive = {10.0, 10.0 + detuning, 0.5, kind};
+            RabiSpin spin;
+            if (rabi_start(&spin, &drive) != 0) {
+                exit(1);
+            }
+            double most = 0.0;
+            for (int step = 0; step < 14000; step++) {
+                rabi_step(&spin, &drive, 0.001);
+                most = fmax(most, rabi_flipped(&spin));
+            }
+            (kind == 0 ? turning : swinging)[k] = (float)most;
+        }
+    }
+    Series lines[] = {{"turning field", turning, "#1f77b4"},
+                      {"field along one axis", swinging, "#d62728"},
+                      {"strength^2 / (strength^2 + detuning^2)", theory, "#7f7f7f"}};
+    plot("rabi-resonance.svg", "Largest probability of a flip against the detuning", "detuning",
+         "probability", 121, lines, 3);
+}
+
+/* <x> of a packet let go at 3 in x^2 / 2 + quartic x^4 / 4 into lines[0], Newton's particle into
+ * newton[], 241 times from 0 to 24; returns the largest gap of the theorem for <p>, taken over 0.1.
+ */
+static double swing(double quartic, float *const lines[2])
+{
+    float *packet = lines[0], *newton = lines[1];
+    Wave w;
+    if (wave_init(&w, (Grid){1001, -10.0, 0.02, 0.005}) != 0) {
+        exit(1);
+    }
+    ehrenfest_well(&w, quartic);
+    wave_gaussian(&w, (Packet){3.0, sqrt(0.5), 0.0});
+    double x = 3.0, v = 0.0, worst = 0.0;
+    for (int k = 0; k <= 240; k++) {
+        xs[k] = (float)(0.1 * k);
+        packet[k] = (float)wave_mean_x(&w);
+        newton[k] = (float)x;
+        double impulse = 0.5 * ehrenfest_force(&w), before = ehrenfest_momentum(&w);
+        for (int step = 0; step < 20; step++) {
+            wave_step(&w);
+            impulse += (step < 19 ? 1.0 : 0.5) * ehrenfest_force(&w);
+            v -= 0.0025 * (x + quartic * x * x * x);
+            x += 0.005 * v;
+            v -= 0.0025 * (x + quartic * x * x * x);
+        }
+        worst = fmax(worst, fabs(ehrenfest_momentum(&w) - before - 0.005 * impulse));
+    }
+    wave_free(&w);
+    return worst;
+}
+
+static void fig_ehrenfest(void)
+{
+    static float packet[241], newton[241];
+    float *const lines[2] = {packet, newton};
+    (void)swing(0.0, lines);
+    Series even[] = {{"average place of the packet", packet, "#1f77b4"},
+                     {"Newton's particle", newton, "#d62728"}};
+    plot("ehrenfest-harmonic.svg", "Force in proportion to x: the packet follows Newton", "time t",
+         "x", 241, even, 2);
+    double worst = swing(0.1, lines);
+    plot("ehrenfest-quartic.svg", "With 0.1 x^4 / 4 added the packet leaves Newton's orbit",
+         "time t", "x", 241, even, 2);
+    value("ehrenfest-impulse",
+          "change of <p> over 0.1 minus the impulse of the average force (trapezoid rule), quartic "
+          "well",
+          worst, 0.0);
+
+    static float narrow[121], middle[121], wide[121];
+    float *const widths[] = {narrow, middle, wide};
+    const double sigmas[] = {0.5, 1.0, 2.0};
+    for (int i = 0; i < 3; i++) {
+        Wave w;
+        if (wave_init(&w, (Grid){3001, -30.0, 0.02, 0.01}) != 0) {
+            exit(1);
+        }
+        wave_gaussian(&w, (Packet){0.0, sigmas[i], 0.0});
+        for (int k = 0; k <= 120; k++) {
+            xs[k] = (float)(0.05 * k);
+            EhrenfestSpread s = ehrenfest_spread(&w);
+            widths[i][k] = (float)s.x;
+            if (k == 0 || k == 80) {
+                char id[40], what[96];
+                (void)snprintf(id, sizeof id, "uncertainty-%.1f-t%d", sigmas[i], k / 20);
+                (void)snprintf(what, sizeof what, "dx dp of a free packet of width %.1f at t = %d",
+                               sigmas[i], k / 20);
+                value(id, what, s.x * s.p,
+                      0.5 * hypot(1.0, 0.05 * k / (2.0 * sigmas[i] * sigmas[i])));
+            }
+            for (int step = 0; step < 5; step++) {
+                wave_step(&w);
+            }
+        }
+        wave_free(&w);
+    }
+    Series spreads[] = {{"started at 0.5", narrow, "#d62728"},
+                        {"started at 1", middle, "#1f77b4"},
+                        {"started at 2", wide, "#7f7f7f"}};
+    plot("uncertainty-spread.svg", "The narrower a packet starts, the faster it spreads", "time t",
+         "width dx", 121, spreads, 3);
+}
+
 int main(int argc, char **argv)
 {
     (void)snprintf(dir, sizeof dir, "%s", argc > 1 ? argv[1] : "docs/theory/figures");
@@ -1929,6 +2074,8 @@ int main(int argc, char **argv)
     fig_well();
     fig_zener();
     fig_bloch();
+    fig_rabi();
+    fig_ehrenfest();
     int bad = ferror(values) != 0;
     if (fclose(values) != 0 || bad) {
         return 1;

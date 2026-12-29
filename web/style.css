@@ -1709,7 +1709,7 @@ body[data-mode="story"] #chart-key {
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background-position: center 45%;
+  background-position: center 26%;
   background-size: cover;
 }
 .title-art::after {
@@ -1718,9 +1718,9 @@ body[data-mode="story"] #chart-key {
   inset: 0;
   background: linear-gradient(
     90deg,
-    rgba(11, 15, 34, 0.72) 0%,
-    rgba(11, 15, 34, 0.42) 52%,
-    rgba(11, 15, 34, 0.74) 100%
+    rgba(11, 15, 34, 0.68) 0%,
+    rgba(11, 15, 34, 0.22) 52%,
+    rgba(11, 15, 34, 0.7) 100%
   );
 }
 .title-art-next {

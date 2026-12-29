@@ -3,11 +3,12 @@ import { coachTick, forget, skip, teach, tellOnce, wasRead } from './coach.mjs';
 import { icons, text } from './help_text.mjs';
 import { startHowTo } from './howto.mjs';
 import { drawMeter } from './hud.mjs';
-import { getLang, obs, setLang } from './i18n.mjs';
+import { getLang, obs, onLang, setLang } from './i18n.mjs';
 import { startLabCoaches } from './labcoach.mjs';
 import { FIRSTS, LESSONS } from './lessons.mjs';
 import createWave from './physics.mjs';
 import { clearReach, reach } from './reach.mjs';
+import { mountRecords } from './records.mjs';
 import { startResonance } from './resonance.mjs';
 import { startSlits } from './slits.mjs';
 import { NAMES, SCENES, UI } from './story.mjs';
@@ -870,6 +871,7 @@ function render() {
   drawScene();
   drawPlot();
   teachTick();
+  syncRecords();
   window.qwView = view();
 }
 // ------------------------------------------------------------------ the first-time walk-through (#71–#73)
@@ -963,6 +965,7 @@ function frame(timestamp) {
       render();
     }
   }
+  if (resonance?.snapshot.done || slits?.snapshot.done) syncRecords();
   musicFrame();
   requestAnimationFrame(frame);
 }
@@ -1013,6 +1016,28 @@ function musicFrame() {
 }
 Object.defineProperty(window, 'musicView', {
   get: () => ({ cue: musicCue(), ...music.state() }),
+});
+const records = mountRecords({
+  getLang: () => lang,
+  heroEl: $('title-hero'),
+  artEl: $('title-art'),
+  artNextEl: $('title-art-next'),
+  stageNoteEl: $('title-stage-note'),
+  buttons: [$button('records'), $button('records-hero')],
+});
+onLang(() => records.refresh());
+function syncRecords() {
+  if (!engine || !state) return;
+  records.sync({
+    story,
+    fs: story && fs ? fs : null,
+    obs: !story ? state : null,
+    res: resonance ? resonance.snapshot : null,
+    slits: slits ? slits.snapshot : null,
+  });
+}
+Object.defineProperty(window, 'recordsView', {
+  get: () => records.view(),
 });
 // ------------------------------------------------------------------ how to play
 // help.js draws the page (a shared file, copied unchanged), help_text.mjs has its words. Whatever was

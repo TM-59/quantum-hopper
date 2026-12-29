@@ -44,6 +44,24 @@ The accepted image does not follow the prompt literally (single eye, coloured ba
 kept because it reads as an "observer", fits the palette and has no defects. It is drawn inside a
 circle, so no transparency is needed.
 
+## Evolving title-banner stages (`assets/art/title-stage-0.jpg` – `title-stage-4.jpg`)
+
+Derived locally via Pillow relighting from the accepted gouache observatory painting
+`assets/art/observatory.jpg` (no external assets, no API keys, no paid services). All five images
+preserve the exact ridge silhouette, lake horizon, and gouache brushwork of `observatory.jpg` while
+advancing the sky and water lighting across five cumulative Records milestones:
+
+| Stage | Threshold | File | Visual mood |
+|---|---|---|---|
+| 0 | 0% | `assets/art/title-stage-0.jpg` | Frostbound midnight: deep navy sky, dark silent ridges, muted slate-teal water. |
+| 1 | 18% | `assets/art/title-stage-1.jpg` | Cold indigo dusk: indigo sky with luminous cyan-teal lake shimmer waking below. |
+| 2 | 45% | `assets/art/title-stage-2.jpg` | Violet twilight: amethyst ridges, magenta-rose sky, warm peach band emerging. |
+| 3 | 75% | `assets/art/title-stage-3.jpg` | Coral ridge dawn: rich coral-amber sky over sunlit violet hills and glowing lake. |
+| 4 | 100% | `assets/art/title-stage-4.jpg` | Full golden sunrise: radiant sunlit gold sky flooding the ridge and shimmering water. |
+
+Only the single active stage image for the player's current completion ratio is fetched on startup;
+later stages load lazily when unlocked.
+
 ## Limits
 
 Hop is decoration. It rests on the tallest density bin, which is not a measured particle

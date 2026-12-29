@@ -622,6 +622,81 @@ async function howToPlay(newPage, origin) {
   await ja.close();
 }
 
+/**
+ * Verify that neither stage numbers nor stage names appear in visible text, aria-label, or title
+ * across all 6 views (EN/JA x desktop 1280x720, portrait 390x844, landscape 812x375), on both
+ * the title banner and the Records modal, while preserving the Records button and percentage.
+ * @param {import('playwright').Browser} br
+ * @param {(p: Page) => void} trackFn
+ * @param {string} origin
+ */
+async function checkNoStageText(br, trackFn, origin) {
+  const STAGE_RE =
+    /(?:stage\s*\d|\u6bb5\u968e\s*\d|frostbound\s+midnight|cold\s+indigo\s+dusk|violet\s+twilight|coral\s+ridge\s+dawn|golden\s+sunrise|\u971c\u306e\u771f\u591c\u4e2d|\u85cd\u306e\u8584\u660e|\u83eb\u306e\u9ec4\u660f|\u73ca\u745a\u306e\u591c\u660e\u3051|\u91d1\u8272\u306e\u671d\u65e5)/i;
+  /** @type {readonly [string, number, number, boolean][]} */
+  const views = [
+    ['pc', 1280, 720, false],
+    ['portrait', 390, 844, true],
+    ['landscape', 812, 375, true],
+  ];
+  for (const [label, width, height, isMobile] of views) {
+    const ctx = await br.newContext({
+      viewport: { width, height },
+      deviceScaleFactor: 1,
+      isMobile,
+      hasTouch: isMobile,
+    });
+    const pg = await ctx.newPage();
+    trackFn(pg);
+    for (const lang of ['en', 'ja']) {
+      await pg.goto(`${origin}/?lang=${lang}`);
+      await pg.waitForFunction(() => window.qwView?.snapshot?.artReady);
+      const inspect = async (/** @type {string} */ phase) => {
+        const res = await pg.evaluate(() => {
+          const attrs = [];
+          for (const el of document.querySelectorAll('[aria-label], [title]')) {
+            const al = el.getAttribute('aria-label');
+            const ti = el.getAttribute('title');
+            if (al) attrs.push(`aria-label=${al}`);
+            if (ti) attrs.push(`title=${ti}`);
+          }
+          const recBtn =
+            document.getElementById('records-hero')?.textContent?.trim() ??
+            document.getElementById('records')?.textContent?.trim() ??
+            '';
+          return {
+            text: document.body.textContent ?? '',
+            attrs,
+            recBtn,
+            stageAttr: document.getElementById('title-hero')?.dataset.stage ?? '',
+          };
+        });
+        const textMatch = res.text.match(STAGE_RE);
+        const attrMatch = res.attrs.find((a) => STAGE_RE.test(a)) ?? null;
+        check(
+          !textMatch && !attrMatch,
+          `${label} ${lang} (${phase}): no stage number/name in text/aria/title (text=${textMatch?.[0] ?? 'none'}, attr=${attrMatch ?? 'none'})`,
+        );
+        check(
+          /\(\d+%\)/.test(res.recBtn),
+          `${label} ${lang} (${phase}): Records button keeps percentage (${res.recBtn})`,
+        );
+        check(
+          res.stageAttr === '0',
+          `${label} ${lang} (${phase}): title banner stage attribute remains active`,
+        );
+      };
+      await inspect('title');
+      await pg.locator('#records-hero').click();
+      await pg.locator('#qh-records').waitFor({ state: 'visible' });
+      await inspect('records-modal');
+      await pg.locator('#qh-records .qhrec-close').click();
+      await pg.locator('#qh-records').waitFor({ state: 'hidden' });
+    }
+    await ctx.close();
+  }
+}
+
 async function run() {
   const started = performance.now(),
     equivalence = await compareWasm(),
@@ -657,6 +732,8 @@ async function run() {
       if (!req.url().startsWith(origin) && !req.url().startsWith('data:')) external.push(req.url());
     });
   };
+  await checkNoStageText(browser, track, origin);
+
   // Before: the original terminal frame, captured as text.
   const before = await context.newPage();
   const terminal = execFileSync('./quantum-hopper', ['--snapshot'], { encoding: 'utf8' });

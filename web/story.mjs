@@ -239,7 +239,7 @@ export const SCENES = [
         'agnes',
         {
           en: "Copper drifts when it's this cold. It'll miss particles all through the next two nights.",
-          ja: 'この寒さだと銅がずれる。次の二晩、ずっと粒子を取りこぼすよ。',
+          ja: 'この寒さじゃ、銅の調子が狂う。次の二晩、ずっと粒子を取りこぼすよ。',
         },
       ],
       [
@@ -253,7 +253,7 @@ export const SCENES = [
         'agnes',
         {
           en: "You decide, Hop. I can't look at them and choose.",
-          ja: 'ホップ、お前が決めな。わたしは見たら選べない。',
+          ja: 'ホップ、お前が決めな。わたしは、あれを見たら選べない。',
         },
       ],
     ],
@@ -276,7 +276,7 @@ export const SCENES = [
         'corvin',
         {
           en: 'Ridge station, Corvin at the institute. Your first two settings came through clean. Clean! The board passed them round the table.',
-          ja: '尾根観測所へ、研究所のコーヴィンです。最初の二つの設定、きれいに届きました。きれいですよ! 委員会で回し読みしました。',
+          ja: '尾根観測所へ、研究所のコーヴィンです。最初の二つの設定、きれいな数字で届きました。見事です! 委員会でも回し読みしました。',
         },
       ],
       [
@@ -304,7 +304,7 @@ export const SCENES = [
         'agnes',
         {
           en: 'Good thing we fed the stove. New books start on Friday.',
-          ja: 'ストーブに食わせてよかったね。新しい日誌は金曜から始めりゃいい。',
+          ja: 'ストーブにくべてよかったね。新しい日誌は金曜から始めりゃいい。',
         },
         'burned',
       ],
@@ -335,14 +335,14 @@ export const SCENES = [
         'agnes',
         {
           en: 'They want the counter. My copper counter. The calibration is its paperwork. It sells better with five clean nights on it.',
-          ja: '欲しいのは計数器だ。わたしの銅の計数器。較正はその添え書きさ。きれいな五晩がついていれば高く売れる。',
+          ja: '欲しいのは計数器だ。わたしの銅の計数器。較正は、その保証書さ。五晩ぶんのきれいな数字がついていれば、高く売れる。',
         },
       ],
       [
         'agnes',
         {
           en: "The dome comes down in spring. From tonight the line company charges the battery halfway, and the line hums at half voltage. The copper will crawl. And you're on their list, Hop. 'Maintenance unit. Not required.'",
-          ja: 'ドームは春に取り壊し。今夜から電力会社は電池を半分しか充電しないし、線は半分の電圧でうなるだけだ。銅は這うようにしか落ち着かない。お前も一覧に載ってるよ、ホップ。「保守機。不要」。',
+          ja: 'ドームは春に取り壊し。今夜から電力会社は電池を半分しか充電しないし、線も電圧が半分に落ちて、うなるだけだ。銅はなかなか落ち着かないよ。お前も一覧に載ってるよ、ホップ。「保守機。不要」。',
         },
       ],
       [
@@ -364,21 +364,21 @@ export const SCENES = [
         '',
         {
           en: 'At the end of the fourth night Agnes goes out to read the generator. The steps are ice. You hear it from the dome.',
-          ja: '四つ目の夜の終わり、アグネスが発電機を見に外へ出る。階段は凍っている。音はドームまで聞こえる。',
+          ja: '四つ目の夜の終わり、アグネスが発電機を見に外へ出る。階段は凍っている。転ぶ音が、ドームまで聞こえる。',
         },
       ],
       [
         '',
         {
           en: 'The ambulance comes up the ridge road at three in the morning. Her hip. She will not come back up; her son’s flat in the town has a lift.',
-          ja: '午前三時、救急車が尾根の道を上ってくる。腰だ。もうここへは戻らない。町の息子の部屋にはエレベーターがある。',
+          ja: '午前三時、救急車が尾根の道を上ってくる。腰を打っている。アグネスはもう、ここへは戻らない。町の息子の部屋には、エレベーターがある。',
         },
       ],
       [
         'agnes',
         {
           en: 'Finish the fifth. Read it twice yourself, you hear me? Tap it twice.',
-          ja: '五つ目を終わらせな。二度は自分で読むんだよ、いいね。二回叩くんだ。',
+          ja: '五つ目を仕上げな。二度目も自分で読むんだよ、いいね。二回叩くんだ。',
         },
       ],
       [
@@ -402,21 +402,21 @@ export const SCENES = [
   },
   {
     id: 'dark',
-    title: { en: 'The line goes dead', ja: '線が死ぬ' },
+    title: { en: 'The line goes dead', ja: '送電線が止まる' },
     heavy: true,
     lines: [
       [
         '',
         {
           en: 'At dusk the line goes dead. The dome’s lamps go out one at a time, the far ones first.',
-          ja: '夕暮れに線が死ぬ。ドームの灯りがひとつずつ消えていく。遠いほうから。',
+          ja: '夕暮れ、送電線が止まる。ドームの灯りがひとつずつ消えていく。遠いほうから。',
         },
       ],
       [
         '',
         {
           en: 'The cold has already taken most of the battery. No heater. The copper settles slower than it ever has.',
-          ja: '寒さが電池のほとんどをもう持っていった。ヒーターもない。銅はこれまでになく、ゆっくりとしか落ち着かない。',
+          ja: '寒さで、電池はもうほとんど残っていない。ヒーターもない。銅が落ち着くのに、これまででいちばん時間がかかる。',
         },
       ],
       [

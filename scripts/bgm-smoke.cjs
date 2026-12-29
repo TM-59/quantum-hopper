@@ -114,7 +114,8 @@ async function main() {
     await page.waitForFunction(() => window.qwView?.snapshot?.sceneId === 'dusk');
     const s0 = await audible('story');
     assert.equal(s0.cue.gain, 0.7);
-    await page.click('#story-options button');
+    await page.click('#story-options .skip');
+    await page.click('#story-options .answer');
     await page.waitForFunction(() => window.qwView?.snapshot?.sceneId === null);
     await page.waitForFunction(() => window.musicView?.playing === 'night', null, {
       timeout: 60000,

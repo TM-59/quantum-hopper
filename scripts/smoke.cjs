@@ -54,9 +54,38 @@ const storySnapshot = async (page) => {
   if (!s.fs) throw new Error('the page is not in the story');
   return { ...s, fs: s.fs };
 };
-/** @param {Page} page @param {string} name */
-const capture = (page, name) =>
-  page.screenshot({ path: `docs/images/${name}.jpg`, type: 'jpeg', quality: 86, fullPage: true });
+/**
+ * An open scene is captured with its picture in place, not halfway through the fade, and covers the screen, not the page.
+ * @param {Page} page
+ * @param {string} name
+ */
+async function capture(page, name) {
+  const open = await page.locator('#story-scene').isVisible();
+  if (open) {
+    await page.locator('#story-art.ready').waitFor({ state: 'attached' });
+    await page.evaluate(() => {
+      const box = document.getElementById('story-scene');
+      // The first-time ring around the answers never ends; everything else does.
+      for (const motion of box?.getAnimations({ subtree: true }) ?? [])
+        if (Number.isFinite(motion.effect?.getComputedTiming().endTime)) motion.finish();
+    });
+  }
+  await page.screenshot({
+    path: `docs/images/${name}.jpg`,
+    type: 'jpeg',
+    quality: 86,
+    fullPage: !open,
+  });
+}
+/**
+ * Goes to the last page of the open scene, where its answers are.
+ * @param {Page} page
+ * @param {boolean} [skip] in one press; otherwise page after page with Next
+ */
+async function toAnswers(page, skip = true) {
+  const button = page.locator(skip ? '#story-options .skip' : '#story-options .next');
+  while (await button.count()) await button.click();
+}
 /**
  * After a viewport turn, waits (at most 3 s of real time) until every canvas's backing store matches dpr x its
  * box again. The resize observers run on the browser's own frames, which the page clock does not drive, so a
@@ -83,7 +112,7 @@ async function storesFit(page) {
 function panelOverlaps() {
   const blocks = [
     ...document.querySelectorAll(
-      '#story-text > *, #story-options button, #story-title, #story-night',
+      '.topbar, #story-text > *, #story-options button, #story-title, #story-night, #story-log',
     ),
   ].filter((el) => el.getBoundingClientRect().height > 0);
   const cards = [...document.querySelectorAll('.coach:not([hidden]), #banner:not([hidden])')];
@@ -290,8 +319,9 @@ async function playStory(page, choices, shots = [], tap = false) {
             page,
             `story-${s.sceneId === 'dawn' ? (choices.fall ? 'dawn-cells' : 'dawn-whole') : s.sceneId}`,
           );
-        // #68 A1: a seal that opens a light scene covers the view over it.
-        if (['frost', 'radio'].includes(s.sceneId)) reached[s.sceneId] = s.reachShown;
+        // #68 A1: a seal that opens a light scene covers the view, and the scene opens with it (#133).
+        if (['frost', 'radio'].includes(s.sceneId))
+          reached[s.sceneId] = s.reachShown && (await page.locator('#story-text .won').isVisible());
         if (['letter', 'fall', 'dark'].includes(s.sceneId)) {
           heavySeen.push({
             id: s.sceneId,
@@ -302,6 +332,7 @@ async function playStory(page, choices, shots = [], tap = false) {
         }
       }
       if (s.sceneId === 'dawn') {
+        await toAnswers(page);
         const tally = await page.evaluate(() =>
           [...document.querySelectorAll('.tally-row')].map((row) => [
             row.className,
@@ -313,7 +344,9 @@ async function playStory(page, choices, shots = [], tap = false) {
       }
       const option =
         s.sceneId === 'frost' ? choices.frost : s.sceneId === 'fall' ? choices.fall : 0;
-      const button = page.locator('#story-options button').nth(option);
+      // The first night is read with Next, one voice a page; the others jump to their answers (#133).
+      await toAnswers(page, s.sceneId !== 'dusk');
+      const button = page.locator('#story-options .answer').nth(option);
       tap ? await button.tap() : await button.click();
       continue;
     }
@@ -414,7 +447,8 @@ async function walkThrough(newPage, origin) {
   check(await coachUntil(page, '1/4'), 'the story lesson starts at the scene');
   check((await coachState(page)).target === '#story-options', 'it points at the answers');
   await capture(page, 'coach-story');
-  await page.locator('#story-options button').first().click();
+  await toAnswers(page);
+  await page.locator('#story-options .answer').first().click();
   check(await coachUntil(page, '2/4'), 'answering moves it to the dial');
   await page.locator('#height').fill('0.6');
   check(await coachUntil(page, '3/4'), 'turning the dial moves it to Fire');
@@ -1006,7 +1040,8 @@ async function run() {
     'the story opens at dusk with Agnes',
   );
   await capture(page, 'story-dusk');
-  await page.locator('#story-options button').first().click();
+  await toAnswers(page);
+  await page.locator('#story-options .answer').first().click();
   await page.keyboard.press(' ');
   let night = await storySnapshot(page);
   check(
@@ -1088,7 +1123,8 @@ async function run() {
       !whole.meter,
     `dawn sums up gains and costs from the C nights (${JSON.stringify(whole.tally)})`,
   );
-  await page.locator('#story-options button').first().click();
+  await toAnswers(page);
+  await page.locator('#story-options .answer').first().click();
   s = await snapshot(page);
   check(s.sceneId === 'dusk', 'play again returns to dusk');
   const cells = await playStory(page, { frost: 0, fall: 1 }, ['dawn']);
@@ -1108,6 +1144,14 @@ async function run() {
   s = await snapshot(page);
   check(s.lang === 'ja' && /確率は約束じゃない/.test(s.sceneText), 'Japanese dusk');
   await capture(page, 'story-ja');
+  // The log lists what has been read (#133).
+  await page.locator('#story-options .next').click();
+  await page.locator('#story-log').click();
+  check(
+    (await page.locator('#story-history .row').count()) === 2,
+    'the log lists the two lines read',
+  );
+  await page.locator('#story-log').click();
   // #67: the observatory dictionary follows the same switch; words not yet translated stay English
   // and are marked lang="en" so the Japanese page does not announce them as Japanese.
   const words = await page.evaluate(() => {
@@ -1446,7 +1490,8 @@ async function run() {
   await mobile.waitForFunction(() => window.qwView?.snapshot?.artReady);
   await mobile.locator('#story').tap();
   await mobile.setViewportSize({ width: 390, height: 844 });
-  await mobile.locator('#story-options button').first().tap();
+  await toAnswers(mobile);
+  await mobile.locator('#story-options .answer').first().tap();
   await mobile.locator('#launch').tap();
   await mobile.clock.runFor(1500);
   size = await mobile.evaluate(sizes);

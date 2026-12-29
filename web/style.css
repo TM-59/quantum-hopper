@@ -1735,11 +1735,6 @@ body[data-mode="story"] #chart-key {
     transition: none;
   }
 }
-.title-stage-note {
-  margin: 10px 0 0;
-  font-size: 14px;
-  color: #dce4f7;
-}
 .guide-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1823,8 +1818,7 @@ body[data-mode="story"] #chart-key {
   color: var(--accent);
   font-variant-numeric: tabular-nums;
 }
-.qhrec-count,
-.qhrec-stage {
+.qhrec-count {
   font-size: 14px;
   color: #cdd6eb;
 }
@@ -1935,9 +1929,6 @@ body[data-mode="story"] #chart-key {
   }
   .qhrec-pct {
     font-size: 16px;
-  }
-  .qhrec-stage {
-    display: none;
   }
   .qhrec-body {
     padding: 10px 12px 12px;

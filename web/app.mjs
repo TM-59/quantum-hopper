@@ -1022,7 +1022,6 @@ const records = mountRecords({
   heroEl: $('title-hero'),
   artEl: $('title-art'),
   artNextEl: $('title-art-next'),
-  stageNoteEl: $('title-stage-note'),
   buttons: [$button('records'), $button('records-hero')],
 });
 onLang(() => records.refresh());

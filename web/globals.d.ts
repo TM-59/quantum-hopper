@@ -1,6 +1,7 @@
 // The read-only hooks web/app.mjs puts on window once the solver has loaded; scripts/smoke.cjs reads them
 // in the page (it waits for qwView before it reads anything else).
 import type { Gate, QwView } from './app.mjs';
+import type { mountRecords } from './records.mjs';
 import type { startResonance } from './resonance.mjs';
 import type { startSlits } from './slits.mjs';
 
@@ -26,6 +27,8 @@ declare global {
     rsView: ReturnType<typeof startResonance>;
     slView: ReturnType<typeof startSlits>;
     __tmGate: Gate;
+    /** The Records archive & evolving title view (web/records.mjs). */
+    readonly recordsView?: ReturnType<ReturnType<typeof mountRecords>['view']>;
     /** The music player (web/bgm.mjs) for scripts/bgm-smoke.cjs. */
     readonly musicView?: BgmView;
   }

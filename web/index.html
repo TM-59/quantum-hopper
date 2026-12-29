@@ -12,15 +12,17 @@
 <header class="topbar">
   <a class="brand" href="./" aria-label="Quantum Wave Hopper home"><span class="brandmark" aria-hidden="true">ψ</span> QUANTUM <strong>WAVE HOPPER</strong></a>
   <span class="eyebrow" data-i18n="eyebrow">A TUNNELLING OBSERVATORY</span>
-  <span class="top-actions"><button id="lang" type="button" lang="ja" aria-label="Switch the story to Japanese">日本語</button><button id="help" type="button" data-i18n="howto">How to play</button><a class="about-link" href="#field-notes"><span data-i18n="about">How it works</span> <span aria-hidden="true">↘</span></a><button type="button" id="mute" aria-pressed="false" aria-label="Mute music" title="Music on · M mutes">♪</button></span>
+  <span class="top-actions"><button id="lang" type="button" lang="ja" aria-label="Switch the story to Japanese">日本語</button><button id="records" type="button" data-i18n="records">Records</button><button id="help" type="button" data-i18n="howto">How to play</button><a class="about-link" href="#field-notes"><span data-i18n="about">How it works</span> <span aria-hidden="true">↘</span></a><button type="button" id="mute" aria-pressed="false" aria-label="Mute music" title="Music on · M mutes">♪</button></span>
 </header>
 <main>
-  <section class="intro">
-    <div><p class="eyebrow" data-i18n="barrier">01 / THE BARRIER</p><h1><span data-i18n="h1a">Send a wave.</span><br><em data-i18n="h1b">Let half of it through.</em></h1></div>
+  <section class="intro" id="title-hero" data-stage="0">
+    <div id="title-art" class="title-art" aria-hidden="true"></div>
+    <div id="title-art-next" class="title-art title-art-next" aria-hidden="true"></div>
+    <div class="intro-copy"><p class="eyebrow" data-i18n="barrier">01 / THE BARRIER</p><h1><span data-i18n="h1a">Send a wave.</span><br><em data-i18n="h1b">Let half of it through.</em></h1><p id="title-stage-note" class="title-stage-note"></p></div>
     <div class="guide">
       <img id="guide-portrait" src="art/hopper-sprite.png" alt="Hop, the observatory's small robot guide" width="96" height="96">
-      <div><p><strong>Hop</strong> <span data-i18n="hop">keeps the observatory. A wave packet cannot be split by hand — only by the barrier you build. Tune its place and height, then launch.</span></p>
-        <button type="button" id="howto-open" class="howto-open"><span aria-hidden="true">?</span> <span data-i18n="howto-title">Step-by-step cards</span></button></div>
+      <div><p class="guide-text"><strong>Hop</strong> <span data-i18n="hop">keeps the observatory. A wave packet cannot be split by hand — only by the barrier you build. Tune its place and height, then launch.</span></p>
+        <div class="guide-actions"><button type="button" id="howto-open" class="howto-open"><span aria-hidden="true">?</span> <span data-i18n="howto-title">Step-by-step cards</span></button><button type="button" id="records-hero" class="howto-open" data-i18n="records">Records</button></div></div>
     </div>
   </section>
   <div class="layout">

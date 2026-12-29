@@ -1953,6 +1953,7 @@ body:has(#story-scene:not([hidden])) .topbar {
 .sheet.voice {
   grid-template-columns: 104px minmax(0, 1fr);
   grid-template-rows: auto 1fr;
+  background: #0b1420b3;
   column-gap: 22px;
   align-items: start;
 }
@@ -2152,7 +2153,11 @@ body:has(#story-scene:not([hidden])) .topbar {
 }
 #story-options button {
   display: grid;
-  place-items: center;
+/* The portrait goes quiet with the scene. */
+#story-scene.heavy .voice-face {
+  filter: saturate(0.3) brightness(0.8);
+}
+  place-content: center;
   min-height: 48px;
   padding-block: 8px;
   font-size: 15px;
@@ -2291,4 +2296,38 @@ body:has(#story-scene:not([hidden])) .topbar {
   #story-text .tally {
     grid-template-columns: repeat(5, 1fr);
   }
+}
+/* On a phone held upright the button above the scene is covered while a scene is open: How to play moves into the bar. */
+@media (max-width: 480px) {
+  body:has(#story-scene:not([hidden])) #help {
+    display: inline-block;
+  }
+  body:has(#story-scene:not([hidden])) :is(.brandmark, .top-actions .about-link) {
+    display: none;
+  }
+}
+/* A name over a bright picture still reads. */
+#story-head > div {
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: #0b1420b3;
+}
+@media (orientation: portrait) {
+  /* Held upright, the picture is cut to its middle: keep what matters in it. */
+  #story-art img[src*="scene-dawn"] {
+    object-position: 32% 30%;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  /* On a phone held sideways the words cover the lower half: move the middle of the picture above them. */
+  #story-art img {
+    object-position: 50% 88%;
+  }
+}
+/* The line above the tally stands on a dark plate too: dawn is bright. */
+#story-text p:has(+ .tally) {
+  width: fit-content;
+  border-radius: 4px;
+  background: #0b1420cc;
+  box-shadow: 0 0 0 5px #0b1420cc;
 }

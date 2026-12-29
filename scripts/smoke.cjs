@@ -1097,7 +1097,7 @@ async function run() {
   );
   check(
     whole.heavySeen.length === 3 &&
-      whole.heavySeen.every((h) => !h.banner && h.kind === 0 && h.cls === 'heavy'),
+      whole.heavySeen.every((h) => !h.banner && h.kind === 0 && /\bheavy\b/.test(h.cls ?? '')),
     `heavy scenes are quiet ${JSON.stringify(whole.heavySeen)}`,
   );
   check(

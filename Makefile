@@ -9,7 +9,7 @@ EMCC    ?= emcc
 PYTHON  ?= python3
 PORT    ?= 4216
 
-.PHONY: all test bench story story-check web play smoke help-check voices-check plots clean theory-figs theory-check
+.PHONY: all test bench story story-check web play smoke help-check voices-check voices-smoke plots clean theory-figs theory-check
 all: quantum-hopper
 
 quantum-hopper: $(SRC) src/main.c
@@ -118,6 +118,10 @@ help-check:
 # One voice a page in every scene, branch and ending, in both languages (no browser).
 voices-check:
 	node scripts/voices-test.mjs
+
+# Every page of every scene on a desktop and a phone held both ways (local only).
+voices-smoke: web voices-check
+	node scripts/voices-smoke.mjs
 
 smoke: web bench quantum-hopper help-check voices-check
 	node scripts/smoke.cjs

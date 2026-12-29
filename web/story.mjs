@@ -139,9 +139,33 @@ export const UI = {
   },
 };
 
+/**
+ * The words of the reading panel itself (web/story-view.mjs).
+ * @type {Record<'en' | 'ja', Record<string, string>>}
+ */
+export const PANEL = {
+  en: {
+    'sc-next': 'Next',
+    'sc-skip': 'Skip to the end',
+    'sc-log': 'Log',
+    'sc-log-close': 'Close the log',
+    'sc-wire': 'on the radio',
+    'sc-note': 'How it works',
+  },
+  ja: {
+    'sc-next': '次へ',
+    'sc-skip': '最後まで飛ばす',
+    'sc-log': '履歴',
+    'sc-log-close': '履歴を閉じる',
+    'sc-wire': '無線の声',
+    'sc-note': 'しくみ',
+  },
+};
+
+/** @type {Record<'en' | 'ja', Record<string, string>>} */
 export const NAMES = {
-  en: { agnes: 'Agnes', hop: 'Hop', corvin: 'Corvin (radio)' },
-  ja: { agnes: 'アグネス', hop: 'ホップ', corvin: 'コーヴィン(無線)' },
+  en: { agnes: 'Agnes', hop: 'Hop', corvin: 'Corvin' },
+  ja: { agnes: 'アグネス', hop: 'ホップ', corvin: 'コーヴィン' },
 };
 
 // who: 'agnes' | 'hop' | 'corvin' | '' (narration). Lines with `when` show only on that path: 'burned' / 'kept'.
@@ -154,7 +178,7 @@ export const NAMES = {
  * @property {Words} title
  * @property {boolean} [heavy]
  * @property {Line[]} [lines]
- * @property {Words[][]} [endings]
+ * @property {Line[][]} [endings]
  * @property {Words[]} [options]
  * @property {Words} [note]
  */
@@ -411,33 +435,76 @@ export const SCENES = [
     title: { en: 'Dawn', ja: '夜明け' },
     endings: [
       [
-        {
-          en: 'The sun comes over the ridge and onto the panels. The fifth seal is in the book.',
-          ja: '日が尾根を越えて、パネルに当たる。五つ目の封は日誌に書いてある。',
-        },
-        {
-          en: 'You carry the counter down the ridge road, whole, still warm from the night. It takes the morning.',
-          ja: '計数器をまるごと抱えて、尾根の道を下りる。夜の熱がまだ残っている。午前いっぱいかかる。',
-        },
-        {
-          en: "Agnes is at the window of her son's flat. She takes the counter in both hands, taps it twice and listens. It clicks. “Good,” she says. “Now they can have it.”",
-          ja: 'アグネスは息子の部屋の窓辺にいる。計数器を両手で受け取り、二回叩いて耳を澄ます。カチリと鳴る。「よし」と彼女は言う。「これで渡せる」',
-        },
+        [
+          '',
+          {
+            en: 'The sun comes over the ridge and onto the panels. The fifth seal is in the book.',
+            ja: '日が尾根を越えて、パネルに当たる。五つ目の封は日誌に書いてある。',
+          },
+        ],
+        [
+          '',
+          {
+            en: 'You carry the counter down the ridge road, whole, still warm from the night. It takes the morning.',
+            ja: '計数器をまるごと抱えて、尾根の道を下りる。夜の熱がまだ残っている。午前いっぱいかかる。',
+          },
+        ],
+        [
+          '',
+          {
+            en: "Agnes is at the window of her son's flat. She takes the counter in both hands, taps it twice and listens. It clicks.",
+            ja: 'アグネスは息子の部屋の窓辺にいる。計数器を両手で受け取り、二回叩いて耳を澄ます。カチリと鳴る。',
+          },
+        ],
+        ['agnes', { en: 'Good. Now they can have it.', ja: 'よし。これで渡せる。' }],
       ],
       [
-        {
-          en: 'The sun comes over the ridge. The fifth seal is in the book, read on the counter’s own cells.',
-          ja: '日が尾根を越える。五つ目の封は日誌にある。計数器自身の電池で読んだものだ。',
-        },
-        {
-          en: 'The counter lies open on the bench, empty, its copper still bright. It will not click again.',
-          ja: '計数器は作業台の上で開いたまま、空っぽで、銅だけがまだ光っている。もう鳴ることはない。',
-        },
-        {
-          en: 'You read the five numbers into the morning radio. In the town Agnes writes them down without a word. Then: “Tap it twice for me.” You tap the empty case twice.',
-          ja: '朝の無線で五つの数字を読み上げる。町でアグネスが黙って書き留める。それから「わたしの代わりに二回叩いておくれ」。空の箱を二回叩く。',
-        },
+        [
+          '',
+          {
+            en: 'The sun comes over the ridge. The fifth seal is in the book, read on the counter’s own cells.',
+            ja: '日が尾根を越える。五つ目の封は日誌にある。計数器自身の電池で読んだものだ。',
+          },
+        ],
+        [
+          '',
+          {
+            en: 'The counter lies open on the bench, empty, its copper still bright. It will not click again.',
+            ja: '計数器は作業台の上で開いたまま、空っぽで、銅だけがまだ光っている。もう鳴ることはない。',
+          },
+        ],
+        [
+          '',
+          {
+            en: 'You read the five numbers into the morning radio. In the town Agnes writes them down without a word.',
+            ja: '朝の無線で五つの数字を読み上げる。町でアグネスが黙って書き留める。',
+          },
+        ],
+        ['agnes', { en: 'Tap it twice for me.', ja: 'わたしの代わりに、二回叩いておくれ。' }],
+        ['', { en: 'You tap the empty case twice.', ja: 'あなたは空の箱を二回叩く。' }],
       ],
     ],
   },
 ];
+
+/**
+ * Who speaks, on which side of the panel (the same in every scene), and where they are in the room: Agnes is on the
+ * radio in the ending without the counter (`dawn-1`), and Corvin is only ever a voice.
+ * @type {Record<string, import('./voices.mjs').Cast>}
+ */
+export const CAST = {
+  agnes: { side: 'left', here: ['dusk', 'frost', 'radio', 'letter', 'fall', 'dawn'] },
+  hop: { side: 'right', here: null },
+  corvin: { side: 'right', here: [] },
+};
+
+/**
+ * The lines of a scene on this path through the nights.
+ * @param {Scene} scene
+ * @param {{ ending: number, frost: number }} path the C values of the nights
+ * @returns {Line[]}
+ */
+export function linesOf(scene, { ending, frost }) {
+  if (scene.endings) return scene.endings[ending === 1 ? 1 : 0];
+  return (scene.lines ?? []).filter(([, , when]) => !when || (when === 'burned') === (frost === 0));
+}

@@ -487,7 +487,6 @@ export function setLang(lang) {
  * @property {string} title
  * @property {string} close
  * @property {Record<'story' | 'observatory', string>} shelves
- * @property {string[]} stages
  * @property {Record<string, RecordCopy>} items
  */
 /** @type {Record<Lang, RecordsLocale>} */
@@ -500,13 +499,6 @@ export const RECORDS_I18N = {
       story: 'The Far Side',
       observatory: 'Wave Observatory',
     },
-    stages: [
-      'Stage 1/5 · Frostbound Midnight',
-      'Stage 2/5 · Cold Indigo Dusk',
-      'Stage 3/5 · Violet Twilight',
-      'Stage 4/5 · Coral Ridge Dawn',
-      'Stage 5/5 · Golden Sunrise',
-    ],
     items: {
       'night-1': {
         title: 'First Night Sealed',
@@ -603,13 +595,6 @@ export const RECORDS_I18N = {
       story: '物語「向こう側」',
       observatory: '波の観測所',
     },
-    stages: [
-      '段階 1/5 · 霜の真夜中',
-      '段階 2/5 · 藍の薄明',
-      '段階 3/5 · 菫の黄昏',
-      '段階 4/5 · 珊瑚の夜明け',
-      '段階 5/5 · 金色の朝日',
-    ],
     items: {
       'night-1': {
         title: '第一夜を封じた',

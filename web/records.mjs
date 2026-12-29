@@ -265,7 +265,6 @@ export function createRecordsStore(storage) {
       stage,
       stageCount: TITLE_STAGES.length,
       stageSrc: stageMeta.src,
-      stageLabel: dict.stages[stage] ?? '',
       shelves,
     };
   }
@@ -290,7 +289,6 @@ export function createRecordsStore(storage) {
  *   heroEl: HTMLElement,
  *   artEl: HTMLElement,
  *   artNextEl: HTMLElement,
- *   stageNoteEl: HTMLElement,
  *   buttons: HTMLButtonElement[],
  * }} options
  */
@@ -323,8 +321,6 @@ export function mountRecords(options) {
     const clamped = Math.max(0, Math.min(TITLE_STAGES.length - 1, idx));
     const src = TITLE_STAGES[clamped].src;
     options.heroEl.dataset.stage = String(clamped);
-    const dict = RECORDS_I18N[options.getLang()] ?? RECORDS_I18N.en;
-    options.stageNoteEl.textContent = dict.stages[clamped] ?? '';
     if (clamped === activeStage) return;
     if (!animate || activeStage < 0) {
       options.artEl.style.backgroundImage = `url("./${src}")`;
@@ -356,7 +352,6 @@ export function mountRecords(options) {
             <div class="qhrec-meta">
               <strong class="qhrec-pct">${vm.percent}%</strong>
               <span class="qhrec-count">${vm.unlocked} / ${vm.total}</span>
-              <span class="qhrec-stage">${vm.stageLabel}</span>
             </div>
           </div>
           <button type="button" class="qhrec-close">${dict.close}</button>

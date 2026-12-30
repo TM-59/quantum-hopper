@@ -139,9 +139,33 @@ export const UI = {
   },
 };
 
+/**
+ * The words of the reading panel itself (web/story-view.mjs).
+ * @type {Record<'en' | 'ja', Record<string, string>>}
+ */
+export const PANEL = {
+  en: {
+    'sc-next': 'Next',
+    'sc-skip': 'Skip to the end',
+    'sc-log': 'Log',
+    'sc-log-close': 'Close the log',
+    'sc-wire': 'on the radio',
+    'sc-note': 'How it works',
+  },
+  ja: {
+    'sc-next': '次へ',
+    'sc-skip': '最後まで飛ばす',
+    'sc-log': '履歴',
+    'sc-log-close': '履歴を閉じる',
+    'sc-wire': '無線の声',
+    'sc-note': 'しくみ',
+  },
+};
+
+/** @type {Record<'en' | 'ja', Record<string, string>>} */
 export const NAMES = {
-  en: { agnes: 'Agnes', hop: 'Hop', corvin: 'Corvin (radio)' },
-  ja: { agnes: 'アグネス', hop: 'ホップ', corvin: 'コーヴィン(無線)' },
+  en: { agnes: 'Agnes', hop: 'Hop', corvin: 'Corvin' },
+  ja: { agnes: 'アグネス', hop: 'ホップ', corvin: 'コーヴィン' },
 };
 
 // who: 'agnes' | 'hop' | 'corvin' | '' (narration). Lines with `when` show only on that path: 'burned' / 'kept'.
@@ -154,7 +178,7 @@ export const NAMES = {
  * @property {Words} title
  * @property {boolean} [heavy]
  * @property {Line[]} [lines]
- * @property {Words[][]} [endings]
+ * @property {Line[][]} [endings]
  * @property {Words[]} [options]
  * @property {Words} [note]
  */
@@ -215,7 +239,7 @@ export const SCENES = [
         'agnes',
         {
           en: "Copper drifts when it's this cold. It'll miss particles all through the next two nights.",
-          ja: 'この寒さだと銅がずれる。次の二晩、ずっと粒子を取りこぼすよ。',
+          ja: 'この寒さじゃ、銅の調子が狂う。次の二晩、ずっと粒子を取りこぼすよ。',
         },
       ],
       [
@@ -229,7 +253,7 @@ export const SCENES = [
         'agnes',
         {
           en: "You decide, Hop. I can't look at them and choose.",
-          ja: 'ホップ、お前が決めな。わたしは見たら選べない。',
+          ja: 'ホップ、お前が決めな。わたしは、あれを見たら選べない。',
         },
       ],
     ],
@@ -252,7 +276,7 @@ export const SCENES = [
         'corvin',
         {
           en: 'Ridge station, Corvin at the institute. Your first two settings came through clean. Clean! The board passed them round the table.',
-          ja: '尾根観測所へ、研究所のコーヴィンです。最初の二つの設定、きれいに届きました。きれいですよ! 委員会で回し読みしました。',
+          ja: '尾根観測所へ、研究所のコーヴィンです。最初の二つの設定、きれいな数字で届きました。見事です! 委員会でも回し読みしました。',
         },
       ],
       [
@@ -280,7 +304,7 @@ export const SCENES = [
         'agnes',
         {
           en: 'Good thing we fed the stove. New books start on Friday.',
-          ja: 'ストーブに食わせてよかったね。新しい日誌は金曜から始めりゃいい。',
+          ja: 'ストーブにくべてよかったね。新しい日誌は金曜から始めりゃいい。',
         },
         'burned',
       ],
@@ -311,14 +335,14 @@ export const SCENES = [
         'agnes',
         {
           en: 'They want the counter. My copper counter. The calibration is its paperwork. It sells better with five clean nights on it.',
-          ja: '欲しいのは計数器だ。わたしの銅の計数器。較正はその添え書きさ。きれいな五晩がついていれば高く売れる。',
+          ja: '欲しいのは計数器だ。わたしの銅の計数器。較正は、その保証書さ。五晩ぶんのきれいな数字がついていれば、高く売れる。',
         },
       ],
       [
         'agnes',
         {
           en: "The dome comes down in spring. From tonight the line company charges the battery halfway, and the line hums at half voltage. The copper will crawl. And you're on their list, Hop. 'Maintenance unit. Not required.'",
-          ja: 'ドームは春に取り壊し。今夜から電力会社は電池を半分しか充電しないし、線は半分の電圧でうなるだけだ。銅は這うようにしか落ち着かない。お前も一覧に載ってるよ、ホップ。「保守機。不要」。',
+          ja: 'ドームは春に取り壊し。今夜から電力会社は電池を半分しか充電しないし、線も電圧が半分に落ちて、うなるだけだ。銅はなかなか落ち着かないよ。お前も一覧に載ってるよ、ホップ。「保守機。不要」。',
         },
       ],
       [
@@ -340,21 +364,21 @@ export const SCENES = [
         '',
         {
           en: 'At the end of the fourth night Agnes goes out to read the generator. The steps are ice. You hear it from the dome.',
-          ja: '四つ目の夜の終わり、アグネスが発電機を見に外へ出る。階段は凍っている。音はドームまで聞こえる。',
+          ja: '四つ目の夜の終わり、アグネスが発電機を見に外へ出る。階段は凍っている。転ぶ音が、ドームまで聞こえる。',
         },
       ],
       [
         '',
         {
           en: 'The ambulance comes up the ridge road at three in the morning. Her hip. She will not come back up; her son’s flat in the town has a lift.',
-          ja: '午前三時、救急車が尾根の道を上ってくる。腰だ。もうここへは戻らない。町の息子の部屋にはエレベーターがある。',
+          ja: '午前三時、救急車が尾根の道を上ってくる。腰を打っている。アグネスはもう、ここへは戻らない。町の息子の部屋には、エレベーターがある。',
         },
       ],
       [
         'agnes',
         {
           en: 'Finish the fifth. Read it twice yourself, you hear me? Tap it twice.',
-          ja: '五つ目を終わらせな。二度は自分で読むんだよ、いいね。二回叩くんだ。',
+          ja: '五つ目を仕上げな。二度目も自分で読むんだよ、いいね。二回叩くんだ。',
         },
       ],
       [
@@ -378,21 +402,21 @@ export const SCENES = [
   },
   {
     id: 'dark',
-    title: { en: 'The line goes dead', ja: '線が死ぬ' },
+    title: { en: 'The line goes dead', ja: '送電線が止まる' },
     heavy: true,
     lines: [
       [
         '',
         {
           en: 'At dusk the line goes dead. The dome’s lamps go out one at a time, the far ones first.',
-          ja: '夕暮れに線が死ぬ。ドームの灯りがひとつずつ消えていく。遠いほうから。',
+          ja: '夕暮れ、送電線が止まる。ドームの灯りがひとつずつ消えていく。遠いほうから。',
         },
       ],
       [
         '',
         {
           en: 'The cold has already taken most of the battery. No heater. The copper settles slower than it ever has.',
-          ja: '寒さが電池のほとんどをもう持っていった。ヒーターもない。銅はこれまでになく、ゆっくりとしか落ち着かない。',
+          ja: '寒さで、電池はもうほとんど残っていない。ヒーターもない。銅が落ち着くのに、これまででいちばん時間がかかる。',
         },
       ],
       [
@@ -411,33 +435,76 @@ export const SCENES = [
     title: { en: 'Dawn', ja: '夜明け' },
     endings: [
       [
-        {
-          en: 'The sun comes over the ridge and onto the panels. The fifth seal is in the book.',
-          ja: '日が尾根を越えて、パネルに当たる。五つ目の封は日誌に書いてある。',
-        },
-        {
-          en: 'You carry the counter down the ridge road, whole, still warm from the night. It takes the morning.',
-          ja: '計数器をまるごと抱えて、尾根の道を下りる。夜の熱がまだ残っている。午前いっぱいかかる。',
-        },
-        {
-          en: "Agnes is at the window of her son's flat. She takes the counter in both hands, taps it twice and listens. It clicks. “Good,” she says. “Now they can have it.”",
-          ja: 'アグネスは息子の部屋の窓辺にいる。計数器を両手で受け取り、二回叩いて耳を澄ます。カチリと鳴る。「よし」と彼女は言う。「これで渡せる」',
-        },
+        [
+          '',
+          {
+            en: 'The sun comes over the ridge and onto the panels. The fifth seal is in the book.',
+            ja: '日が尾根を越えて、パネルに当たる。五つ目の封は日誌に書いてある。',
+          },
+        ],
+        [
+          '',
+          {
+            en: 'You carry the counter down the ridge road, whole, still warm from the night. It takes the morning.',
+            ja: '計数器をまるごと抱えて、尾根の道を下りる。夜の熱がまだ残っている。午前いっぱいかかる。',
+          },
+        ],
+        [
+          '',
+          {
+            en: "Agnes is at the window of her son's flat. She takes the counter in both hands, taps it twice and listens. It clicks.",
+            ja: 'アグネスは息子の部屋の窓辺にいる。計数器を両手で受け取り、二回叩いて耳を澄ます。カチリと鳴る。',
+          },
+        ],
+        ['agnes', { en: 'Good. Now they can have it.', ja: 'よし。これで渡せる。' }],
       ],
       [
-        {
-          en: 'The sun comes over the ridge. The fifth seal is in the book, read on the counter’s own cells.',
-          ja: '日が尾根を越える。五つ目の封は日誌にある。計数器自身の電池で読んだものだ。',
-        },
-        {
-          en: 'The counter lies open on the bench, empty, its copper still bright. It will not click again.',
-          ja: '計数器は作業台の上で開いたまま、空っぽで、銅だけがまだ光っている。もう鳴ることはない。',
-        },
-        {
-          en: 'You read the five numbers into the morning radio. In the town Agnes writes them down without a word. Then: “Tap it twice for me.” You tap the empty case twice.',
-          ja: '朝の無線で五つの数字を読み上げる。町でアグネスが黙って書き留める。それから「わたしの代わりに二回叩いておくれ」。空の箱を二回叩く。',
-        },
+        [
+          '',
+          {
+            en: 'The sun comes over the ridge. The fifth seal is in the book, read on the counter’s own cells.',
+            ja: '日が尾根を越える。五つ目の封は日誌にある。計数器自身の電池で読んだものだ。',
+          },
+        ],
+        [
+          '',
+          {
+            en: 'The counter lies open on the bench, empty, its copper still bright. It will not click again.',
+            ja: '計数器は作業台の上で開いたまま、空っぽで、銅だけがまだ光っている。もう鳴ることはない。',
+          },
+        ],
+        [
+          '',
+          {
+            en: 'You read the five numbers into the morning radio. In the town Agnes writes them down without a word.',
+            ja: '朝の無線で五つの数字を読み上げる。町でアグネスが黙って書き留める。',
+          },
+        ],
+        ['agnes', { en: 'Tap it twice for me.', ja: 'わたしの代わりに、二回叩いておくれ。' }],
+        ['', { en: 'You tap the empty case twice.', ja: 'あなたは空の箱を二回叩く。' }],
       ],
     ],
   },
 ];
+
+/**
+ * Who speaks, on which side of the panel (the same in every scene), and where they are in the room: Agnes is on the
+ * radio in the ending without the counter (`dawn-1`), and Corvin is only ever a voice.
+ * @type {Record<string, import('./voices.mjs').Cast>}
+ */
+export const CAST = {
+  agnes: { side: 'left', here: ['dusk', 'frost', 'radio', 'letter', 'fall', 'dawn'] },
+  hop: { side: 'right', here: null },
+  corvin: { side: 'right', here: [] },
+};
+
+/**
+ * The lines of a scene on this path through the nights.
+ * @param {Scene} scene
+ * @param {{ ending: number, frost: number }} path the C values of the nights
+ * @returns {Line[]}
+ */
+export function linesOf(scene, { ending, frost }) {
+  if (scene.endings) return scene.endings[ending === 1 ? 1 : 0];
+  return (scene.lines ?? []).filter(([, , when]) => !when || (when === 'burned') === (frost === 0));
+}

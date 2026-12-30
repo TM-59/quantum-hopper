@@ -9,7 +9,7 @@ EMCC    ?= emcc
 PYTHON  ?= python3
 PORT    ?= 4216
 
-.PHONY: all test bench story story-check web play smoke help-check plots clean theory-figs theory-check
+.PHONY: all test bench story story-check web play smoke help-check voices-check voices-smoke plots clean theory-figs theory-check
 all: quantum-hopper
 
 quantum-hopper: $(SRC) src/main.c
@@ -95,7 +95,7 @@ bench: test_observer test_resonance test_slits
 	./test_slits --trace > build/slits-trace.csv
 
 web: dist/physics.mjs
-	cp web/index.html web/style.css web/app.mjs web/story.mjs web/resonance.mjs web/slits.mjs web/bgm.mjs web/i18n.mjs web/reach.mjs web/hud.mjs web/coach.mjs web/lessons.mjs web/labcoach.mjs web/howto.mjs web/help.js web/help_text.mjs web/records.mjs dist/
+	cp web/index.html web/style.css web/app.mjs web/story.mjs web/resonance.mjs web/slits.mjs web/bgm.mjs web/i18n.mjs web/reach.mjs web/hud.mjs web/coach.mjs web/lessons.mjs web/labcoach.mjs web/howto.mjs web/help.js web/help_text.mjs web/records.mjs web/story-view.mjs web/voices.mjs dist/
 	mkdir -p dist/bgm
 	cp web/bgm/* dist/bgm/
 	mkdir -p dist/art
@@ -115,7 +115,15 @@ play: web
 help-check:
 	node scripts/help-check.cjs
 
-smoke: web bench quantum-hopper help-check
+# One voice a page in every scene, branch and ending, in both languages (no browser).
+voices-check:
+	node scripts/voices-test.mjs
+
+# Every page of every scene on a desktop and a phone held both ways (local only).
+voices-smoke: web voices-check
+	node scripts/voices-smoke.mjs
+
+smoke: web bench quantum-hopper help-check voices-check
 	node scripts/smoke.cjs
 
 # Regenerates the CSV and the SVG charts shown in the README.

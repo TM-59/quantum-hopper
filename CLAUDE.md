@@ -67,6 +67,9 @@ It has the terminal version, CSV/SVG/GIF output, and a browser observation scree
 - Scenes open only at fixed progress points (before the first night, and at the seal that ends a night). Heavy scenes (letter, fall, dark) show no banner.
 - `make story` writes `docs/narrative/{play-order,ablation,tension}.json`, and `make test` re-runs 8 rows and enforces a character-for-character match and no duplicate seeds.
   If the numbers change, regenerate with `make story`. The evidence in beats.json is the text of `web/story.mjs` as is.
+- One page carries one voice (#133). `web/voices.mjs` cuts the lines into pages (`say`, `voice` = only heard on the radio, `narrate`, `system`, `result`) and `web/story-view.mjs` draws them.
+  Write a speaker as the first item of the line, never inside the words, and keep speech out of narration: `make voices-check` fails on both. `CAST` in `web/story.mjs` says who stands where.
+  `make voices-smoke` (local) reads every page on a desktop and on a phone held both ways; add a new scene to its list.
 - Page 4 of the theory handbook (S15 to S19) holds the story rules.
 - Story playback controls (#22): there are 0 time-driven story scenes (a scene waits until a choice is pressed; the bar, the demo and the clock run on game time). A PR that adds a time-driven scene must add skip, 2x fast-forward, 0.5x slow motion, pause and resume at the same time.
 
@@ -87,6 +90,8 @@ It has the terminal version, CSV/SVG/GIF output, and a browser observation scree
 Original artwork generated with a local Stable Diffusion 1.5 (stable-diffusion.cpp, CPU, no API key)
 (the observatory background and the guide robot Hop) is allowed. It is drawn as the browser background, the guide's portrait and the marker on the density.
 No names or designs from existing works, real people, third-party images, external audio or external fonts. Keep the distribution, artwork included, at 10,000,000 B or less.
+The scene pictures and portraits of The Far Side (`assets/art/scene-*.jpg`, `assets/art/face-*.jpg`, #133) are original too, made with an open model.
+They load when their scene opens, never at the start, and the scene reads on without them.
 
 ## Branches
 

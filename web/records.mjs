@@ -10,7 +10,7 @@ export const STORAGE_KEY = 'quantum-hopper.records.v1';
  * @typedef {object} RecordDef
  * @property {string} id
  * @property {ShelfId} shelf
- * @property {string} icon
+ * @property {boolean} [sealed] its shape would tell how the story ends
  */
 
 /** @type {readonly { id: ShelfId }[]} */
@@ -18,23 +18,23 @@ export const SHELVES = [{ id: 'story' }, { id: 'observatory' }];
 
 /** @type {readonly RecordDef[]} */
 export const CATALOG = [
-  { id: 'night-1', shelf: 'story', icon: 'moon' },
-  { id: 'night-2', shelf: 'story', icon: 'quarter' },
-  { id: 'night-3', shelf: 'story', icon: 'radio' },
-  { id: 'night-4', shelf: 'story', icon: 'frost' },
-  { id: 'night-5', shelf: 'story', icon: 'dawn' },
-  { id: 'choice-burn', shelf: 'story', icon: 'flame' },
-  { id: 'choice-keep', shelf: 'story', icon: 'book' },
-  { id: 'ending-whole', shelf: 'story', icon: 'counter' },
-  { id: 'ending-cells', shelf: 'story', icon: 'cell' },
-  { id: 'clean-nights', shelf: 'story', icon: 'seal' },
-  { id: 'obs-half', shelf: 'observatory', icon: 'split' },
-  { id: 'obs-standard', shelf: 'observatory', icon: 'wall' },
-  { id: 'obs-bisection', shelf: 'observatory', icon: 'target' },
-  { id: 'res-peak', shelf: 'observatory', icon: 'peak' },
-  { id: 'res-release', shelf: 'observatory', icon: 'decay' },
-  { id: 'slits-fringes', shelf: 'observatory', icon: 'stripes' },
-  { id: 'slits-watch', shelf: 'observatory', icon: 'eye' },
+  { id: 'night-1', shelf: 'story' },
+  { id: 'night-2', shelf: 'story' },
+  { id: 'night-3', shelf: 'story' },
+  { id: 'night-4', shelf: 'story' },
+  { id: 'night-5', shelf: 'story' },
+  { id: 'choice-burn', shelf: 'story' },
+  { id: 'choice-keep', shelf: 'story' },
+  { id: 'ending-whole', shelf: 'story', sealed: true },
+  { id: 'ending-cells', shelf: 'story', sealed: true },
+  { id: 'clean-nights', shelf: 'story' },
+  { id: 'obs-half', shelf: 'observatory' },
+  { id: 'obs-standard', shelf: 'observatory' },
+  { id: 'obs-bisection', shelf: 'observatory' },
+  { id: 'res-peak', shelf: 'observatory' },
+  { id: 'res-release', shelf: 'observatory' },
+  { id: 'slits-fringes', shelf: 'observatory' },
+  { id: 'slits-watch', shelf: 'observatory' },
 ];
 
 const KNOWN_IDS = new Set(CATALOG.map((item) => item.id));
@@ -110,39 +110,30 @@ export function serializeStored(ids) {
   return JSON.stringify({ version: 1, unlocked: [...ids] });
 }
 
+/** The sheet of card pictures: one cell per record in the order of CATALOG, then the closed book that sealed cards share. */
+const SHEET = { columns: 6, rows: 3 };
+export const SEALED_CELL = CATALOG.length;
+
 /**
- * Pure geometric inline SVG glyph (no emoji, no external fonts).
- * @param {string} kind
- * @param {boolean} locked
+ * Which cell of the sheet a card shows. A locked card shows the same cell painted black, and a card whose
+ * shape would give the ending away shows the closed book until it is open.
+ * @param {string} id
+ * @param {boolean} unlocked
  */
-export function iconSvg(kind, locked) {
-  const stroke = locked ? '#8d99b8' : '#7fd8ff';
-  const accent = locked ? '#606c8a' : '#f2c14e';
-  if (locked) {
-    return `<svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true"><rect x="3" y="3" width="30" height="30" rx="7" fill="#121830" stroke="#2f3a66" stroke-width="1.5"/><path d="M13 17v-3.5a5 5 0 0 1 10 0V17" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round"/><rect x="10.5" y="16.5" width="15" height="11" rx="2.5" fill="#1d2648" stroke="${stroke}" stroke-width="1.8"/><circle cx="18" cy="21.5" r="1.6" fill="${accent}"/><path d="M18 23v2.4" stroke="${accent}" stroke-width="1.6" stroke-linecap="round"/></svg>`;
-  }
-  /** @type {Record<string, string>} */
-  const shapes = {
-    moon: `<path d="M22.5 11a8 8 0 1 0 3 14.5 6.8 6.8 0 1 1-3-14.5Z" fill="${accent}" stroke="${stroke}" stroke-width="1.4"/>`,
-    quarter: `<circle cx="18" cy="18" r="8" fill="none" stroke="${stroke}" stroke-width="2"/><path d="M18 10a8 8 0 0 1 8 8h-8Z" fill="${accent}"/>`,
-    radio: `<circle cx="18" cy="22" r="3" fill="${accent}"/><path d="M13 17a7 7 0 0 1 10 0M10 13.5a11 11 0 0 1 16 0" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round"/>`,
-    frost: `<path d="M18 9v18M10.2 13.5l15.6 9M25.8 13.5l-15.6 9" stroke="${stroke}" stroke-width="2" stroke-linecap="round"/><circle cx="18" cy="18" r="2.5" fill="${accent}"/>`,
-    dawn: `<path d="M8 23h20" stroke="${stroke}" stroke-width="2" stroke-linecap="round"/><path d="M12 23a6 6 0 0 1 12 0" fill="${accent}"/><path d="M18 10v3.5M11.5 13l2 2M24.5 13l-2 2" stroke="${accent}" stroke-width="1.8" stroke-linecap="round"/>`,
-    flame: `<path d="M18 9c4 4 6.5 7 6.5 11a6.5 6.5 0 1 1-13 0c0-4 2.5-7 6.5-11Z" fill="${accent}" stroke="${stroke}" stroke-width="1.4"/>`,
-    book: `<rect x="10" y="10" width="16" height="16" rx="2" fill="none" stroke="${stroke}" stroke-width="2"/><path d="M18 10v16M13 15h3M20 15h3M13 19h3M20 19h3" stroke="${accent}" stroke-width="1.6" stroke-linecap="round"/>`,
-    counter: `<rect x="9" y="11" width="18" height="14" rx="3" fill="none" stroke="${stroke}" stroke-width="2"/><circle cx="15" cy="18" r="3" fill="${accent}"/><path d="M21 15h3M21 18h3M21 21h3" stroke="${stroke}" stroke-width="1.6" stroke-linecap="round"/>`,
-    cell: `<rect x="10" y="13" width="15" height="10" rx="2" fill="none" stroke="${stroke}" stroke-width="2"/><rect x="25" y="16" width="2.5" height="4" rx="1" fill="${stroke}"/><path d="M14 16v4M18 16v4" stroke="${accent}" stroke-width="2.2" stroke-linecap="round"/>`,
-    seal: `<circle cx="18" cy="18" r="8.5" fill="none" stroke="${accent}" stroke-width="2"/><path d="M14 18.5l2.8 2.8L22.5 15" fill="none" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`,
-    split: `<rect x="16.5" y="10" width="3" height="16" fill="${accent}"/><path d="M8 22c3-8 6-8 8.5 0M19.5 22c2.5-8 5.5-8 8.5 0" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round"/>`,
-    wall: `<rect x="15.5" y="10" width="5" height="16" rx="1" fill="${accent}"/><path d="M8 23h20" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round"/>`,
-    target: `<circle cx="18" cy="18" r="8" fill="none" stroke="${stroke}" stroke-width="1.8"/><circle cx="18" cy="18" r="4" fill="none" stroke="${accent}" stroke-width="1.8"/><circle cx="18" cy="18" r="1.6" fill="${accent}"/>`,
-    peak: `<rect x="12" y="11" width="2.5" height="14" fill="${accent}"/><rect x="21.5" y="11" width="2.5" height="14" fill="${accent}"/><path d="M8 23c4-1 5.5-10 10-10s6 9 10 10" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round"/>`,
-    decay: `<path d="M10 11v15h16" fill="none" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round"/><path d="M12 12c2.5 7 6.5 10.5 13 12" fill="none" stroke="${accent}" stroke-width="2.2" stroke-linecap="round"/>`,
-    stripes: `<path d="M11 10v16M15.5 10v16M20.5 10v16M25 10v16" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round"/><path d="M18 11v14" stroke="${accent}" stroke-width="2.4" stroke-linecap="round"/>`,
-    eye: `<path d="M8.5 18c3-5.2 6.5-7 9.5-7s6.5 1.8 9.5 7c-3 5.2-6.5 7-9.5 7s-6.5-1.8-9.5-7Z" fill="none" stroke="${stroke}" stroke-width="1.8"/><circle cx="18" cy="18" r="3" fill="${accent}"/>`,
-  };
-  return `<svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true"><rect x="3" y="3" width="30" height="30" rx="7" fill="#172347" stroke="#42589a" stroke-width="1.5"/>${shapes[kind] ?? shapes.seal}</svg>`;
+export function cardCell(id, unlocked) {
+  const at = CATALOG.findIndex((item) => item.id === id);
+  return !unlocked && CATALOG[at].sealed ? SEALED_CELL : at;
 }
+
+/** @param {number} cell */
+function cardArt(cell) {
+  const x = ((cell % SHEET.columns) * 100) / (SHEET.columns - 1);
+  const y = (Math.floor(cell / SHEET.columns) * 100) / (SHEET.rows - 1);
+  return `<i class="qhrec-shape" style="background-position:${x}% ${y}%"></i>`;
+}
+
+const PADLOCK =
+  '<svg viewBox="0 0 20 20" width="20" height="20"><path d="M6 9V6.5a4 4 0 0 1 8 0V9" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4" y="9" width="12" height="8" rx="2" fill="currentColor"/></svg>';
 
 /**
  * Pure records store (works in Node tests and browser).
@@ -244,7 +235,7 @@ export function createRecordsStore(storage) {
         const text = dict.items[item.id];
         return {
           id: item.id,
-          icon: item.icon,
+          cell: cardCell(item.id, unlocked),
           unlocked,
           title: unlocked ? text.title : '???',
           body: unlocked ? text.desc : text.hint,
@@ -371,7 +362,7 @@ export function mountRecords(options) {
                   .map(
                     (item) => `
                   <article class="qhrec-item ${item.unlocked ? 'unlocked' : 'locked'}">
-                    <div class="qhrec-icon">${iconSvg(item.icon, !item.unlocked)}</div>
+                    <div class="qhrec-art" aria-hidden="true">${cardArt(item.cell)}${item.unlocked ? '' : PADLOCK}</div>
                     <div class="qhrec-copy">
                       <h4 class="qhrec-item-title">${item.title}</h4>
                       <p class="qhrec-item-desc">${item.body}</p>

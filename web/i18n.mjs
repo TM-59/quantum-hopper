@@ -16,6 +16,7 @@ export const OBS = {
     slits: '03 / TWO SLITS',
     notes: 'FIELD NOTES',
     howto: 'How to play',
+    records: 'Records',
     'howto-title': 'Step-by-step cards',
     'howto-close': 'Close',
     'howto-lead':
@@ -209,6 +210,7 @@ export const OBS = {
     slits: '03 / 二重スリット',
     notes: '観測メモ',
     howto: '遊び方',
+    records: '記録',
     'howto-title': '手順の札',
     'howto-close': '閉じる',
     'howto-lead':
@@ -472,3 +474,213 @@ export function setLang(lang) {
   paint(document);
   for (const listener of listeners) listener(lang);
 }
+
+/**
+ * @typedef {object} RecordCopy
+ * @property {string} title
+ * @property {string} desc
+ * @property {string} hint
+ */
+/**
+ * @typedef {object} RecordsLocale
+ * @property {string} button
+ * @property {string} title
+ * @property {string} close
+ * @property {Record<'story' | 'observatory', string>} shelves
+ * @property {Record<string, RecordCopy>} items
+ */
+/** @type {Record<Lang, RecordsLocale>} */
+export const RECORDS_I18N = {
+  en: {
+    button: 'Records',
+    title: 'Observatory Records',
+    close: 'Close',
+    shelves: {
+      story: 'The Far Side',
+      observatory: 'Wave Observatory',
+    },
+    items: {
+      'night-1': {
+        title: 'First Night Sealed',
+        desc: 'Completed the first calibration (half through) with Agnes reading the counter.',
+        hint: 'Seal the first calibration on the ridge.',
+      },
+      'night-2': {
+        title: 'Second Night Sealed',
+        desc: 'Completed the quarter-share calibration through the winter frost.',
+        hint: "Seal the second night's setting.",
+      },
+      'night-3': {
+        title: 'Third Night Sealed',
+        desc: 'Completed the seven-in-ten calibration after the institute radio call.',
+        hint: "Seal the third night's setting after the radio call.",
+      },
+      'night-4': {
+        title: 'Fourth Night Sealed',
+        desc: 'Completed the one-in-eight calibration before the ice on the steps.',
+        hint: "Seal the fourth night's setting before the ice.",
+      },
+      'night-5': {
+        title: 'Dawn on the Ridge',
+        desc: 'Sealed the fifth setting alone after the power line went dead.',
+        hint: 'Finish the fifth calibration alone.',
+      },
+      'choice-burn': {
+        title: 'Warm Stove',
+        desc: 'Fed forty winters of logbooks to the stove to keep the copper warm.',
+        hint: "Warm the chilled copper during the second morning's decision.",
+      },
+      'choice-keep': {
+        title: 'Shelf of Forty Winters',
+        desc: 'Kept the old volumes on the shelf to read prior years beside the dial.',
+        hint: "Leave the old volumes untouched during the second morning's decision.",
+      },
+      'ending-whole': {
+        title: 'Counter Carried Whole',
+        desc: 'Brought Agnes her copper counter intact in the morning light.',
+        hint: 'Reach sunrise with the instrument intact.',
+      },
+      'ending-cells': {
+        title: 'Empty Brass Case',
+        desc: 'Used the counter cells to finish the night and tapped the empty case twice.',
+        hint: "Reach sunrise after borrowing the instrument's power.",
+      },
+      'clean-nights': {
+        title: 'Steady Calibration',
+        desc: 'Finished all five calibrations with zero rejected checks.',
+        hint: 'Complete all five nights with zero rejected checks.',
+      },
+      'obs-half': {
+        title: 'Split in Two',
+        desc: 'Tuned a barrier so half of the wave packet crossed within ±2%.',
+        hint: 'Send a manual packet so roughly 50% crosses the wall.',
+      },
+      'obs-standard': {
+        title: 'Standard Wall',
+        desc: 'Completed the V = 0.60 preset where roughly a third of the packet tunnels.',
+        hint: 'Watch the preset V = 0.6 demonstration finish.',
+      },
+      'obs-bisection': {
+        title: 'Bisected Height',
+        desc: 'Completed the exact theoretical 50% transmission demonstration.',
+        hint: 'Watch the theoretical 50% demonstration finish.',
+      },
+      'res-peak': {
+        title: 'Open Corridor',
+        desc: 'Matched the two-barrier packet transmission theory within 1%.',
+        hint: 'In section 02, complete a packet run matching the packet curve.',
+      },
+      'res-release': {
+        title: 'Well Decay',
+        desc: 'Timed a trapped standing wave leaking exponentially through both walls.',
+        hint: 'In section 02, release a standing wave trapped between both walls.',
+      },
+      'slits-fringes': {
+        title: 'Bright Stripes',
+        desc: 'Completed a two-slit wave run and formed the interference pattern on the screen.',
+        hint: 'In section 03, complete a two-opening run until the far screen forms.',
+      },
+      'slits-watch': {
+        title: 'Watched Path',
+        desc: 'Completed a watched-slit run where phase scrambling erased the fringes.',
+        hint: 'In section 03, complete a run with phase scrambling enabled.',
+      },
+    },
+  },
+  ja: {
+    button: '記録',
+    title: '観測所の記録',
+    close: '閉じる',
+    shelves: {
+      story: '物語「向こう側」',
+      observatory: '波の観測所',
+    },
+    items: {
+      'night-1': {
+        title: '第一夜を封じた',
+        desc: 'アグネスの二度読みのもと、最初の半分の較正を終えた。',
+        hint: '尾根で最初の較正に封をする。',
+      },
+      'night-2': {
+        title: '第二夜を封じた',
+        desc: '冬の霜のなか、四分の一を通す設定を封じた。',
+        hint: '二晩目の設定に封をする。',
+      },
+      'night-3': {
+        title: '第三夜を封じた',
+        desc: '研究所からの無線のあと、十のうち七を通す設定を封じた。',
+        hint: '無線のあと、三晩目の設定に封をする。',
+      },
+      'night-4': {
+        title: '第四夜を封じた',
+        desc: '凍った階段の夜の前、八つに一つの設定を封じた。',
+        hint: '氷の夜の前、四晩目の設定に封をする。',
+      },
+      'night-5': {
+        title: '尾根の夜明け',
+        desc: '送電線が切れたあと、五晩目の設定をひとりで封じた。',
+        hint: '五晩目の較正をひとりで終える。',
+      },
+      'choice-burn': {
+        title: '温かいストーブ',
+        desc: '四十冬ぶんの日誌をストーブへくべ、銅の計数器を温めた。',
+        hint: '二日目の朝の選択で冷えた銅を温める。',
+      },
+      'choice-keep': {
+        title: '四十冬の棚',
+        desc: '古い日誌を棚に残し、去年の設定を頼りに夜を越えた。',
+        hint: '二日目の朝の選択で古い冊子を残す。',
+      },
+      'ending-whole': {
+        title: 'まるごとの計数器',
+        desc: '計数器を崩さず尾根を下り、朝のアグネスへ手渡した。',
+        hint: '計器を崩さず朝を迎える。',
+      },
+      'ending-cells': {
+        title: '空の真鍮箱',
+        desc: '計数器の電池で五晩目を終え、空の箱を二度叩いた。',
+        hint: '計器の電池を借りて朝を迎える。',
+      },
+      'clean-nights': {
+        title: '揺るがぬ較正',
+        desc: '五つの夜すべてを、検査の不合格ゼロで終えた。',
+        hint: '五晩すべてを不合格なしで終える。',
+      },
+      'obs-half': {
+        title: '半分を通す',
+        desc: '障壁を調整し、波束のほぼ半分(±2% 以内)を通り抜けさせた。',
+        hint: '手動の波束を送り、およそ半分を壁の向こうへ通す。',
+      },
+      'obs-standard': {
+        title: '標準の壁',
+        desc: '高さ V = 0.60 の標準実験で、約三分の一が通り抜ける様子を見届けた。',
+        hint: '既定の V = 0.6 の実験を最後まで見届ける。',
+      },
+      'obs-bisection': {
+        title: '二分法の高さ',
+        desc: '理論透過率 50% の実験を最後まで見届けた。',
+        hint: '理論 50% の実験を最後まで見届ける。',
+      },
+      'res-peak': {
+        title: '開いた回廊',
+        desc: '二重障壁で波束の理論透過率と 1% 以内で一致する走りを終えた。',
+        hint: '02 の実験で波束の理論曲線と一致する走りを終える。',
+      },
+      'res-release': {
+        title: '井戸からの減衰',
+        desc: '二枚の壁の間に閉じ込めた定在波の指数減衰を見届けた。',
+        hint: '02 の実験で二枚の壁の間から定在波を放つ。',
+      },
+      'slits-fringes': {
+        title: '明るい干渉縞',
+        desc: '二重スリットの両方を開き、遠くの幕に干渉縞を浮かび上がらせた。',
+        hint: '03 の実験で二つの穴を開いたまま遠くの幕を完成させる。',
+      },
+      'slits-watch': {
+        title: '見張られた経路',
+        desc: '位相を乱す見張り観測を終え、縞が消える様子を確かめた。',
+        hint: '03 の実験で位相を乱す観測モードを終える。',
+      },
+    },
+  },
+};

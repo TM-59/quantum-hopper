@@ -3,14 +3,17 @@ import { coachTick, forget, skip, teach, tellOnce, wasRead } from './coach.mjs';
 import { icons, text } from './help_text.mjs';
 import { startHowTo } from './howto.mjs';
 import { drawMeter } from './hud.mjs';
-import { getLang, obs, setLang } from './i18n.mjs';
+import { getLang, obs, onLang, setLang } from './i18n.mjs';
 import { startLabCoaches } from './labcoach.mjs';
 import { FIRSTS, LESSONS } from './lessons.mjs';
 import createWave from './physics.mjs';
 import { clearReach, reach } from './reach.mjs';
+import { mountRecords } from './records.mjs';
 import { startResonance } from './resonance.mjs';
 import { startSlits } from './slits.mjs';
-import { NAMES, SCENES, UI } from './story.mjs';
+import { CAST, linesOf, NAMES, PANEL, SCENES, UI } from './story.mjs';
+import { createStoryView } from './story-view.mjs';
+import { pagesOf } from './voices.mjs';
 
 /** @param {string} id */
 const $ = (id) => {
@@ -177,6 +180,7 @@ function reset(mode = 0, run = false) {
   animating = false;
   shownScene = -2;
   heavyLog = [];
+  reading.forget();
   shownLoud = shownFailures = shownBanner = 0;
   reachLog = [];
   clearReach();
@@ -240,9 +244,8 @@ $('story').onclick = () => reset(3);
 $('seal').onclick = () => seal();
 $('lang').onclick = () => {
   lang = lang === 'en' ? 'ja' : 'en';
-  shownScene = -2;
   if (engine) {
-    showScene();
+    showScene(true);
     render();
   } else applyLang();
 };
@@ -382,34 +385,66 @@ function applyLang() {
   $('seal-label').textContent = t$('seal');
 }
 /**
- * @param {import('./story.mjs').Scene} sc
- * @returns {import('./story.mjs').Line[]}
+ * The pictures of the key scenes; the others are read over the painted observatory.
+ * @type {Record<string, string>}
  */
-function storyLines(sc) {
-  if (sc.endings)
-    return sc.endings[fs.ending === 1 ? 1 : 0].map((words) => {
-      /** @type {import('./story.mjs').Line} */
-      const line = ['', words];
-      return line;
-    });
-  return (sc.lines ?? []).filter(([, , when]) => !when || (when === 'burned') === (fs.frost === 0));
+const SCENE_ART = {
+  dusk: 'scene-dusk',
+  letter: 'scene-letter',
+  fall: 'scene-fall',
+  dark: 'scene-dark',
+  dawn: 'scene-dawn',
+};
+/** @type {Record<string, string>} */
+const FACES = {
+  agnes: 'art/face-agnes.jpg',
+  hop: 'art/hopper-sprite.png',
+  corvin: 'art/face-corvin.jpg',
+};
+const reading = createStoryView({
+  box: $('story-scene'),
+  label: (key) => (key === 'sc-leave' ? t$('toObservatory') : (PANEL[lang][key] ?? key)),
+  name: (who) => NAMES[lang][who] ?? who,
+  face: (who) => FACES[who],
+});
+/** The card that opens a light scene: the seal that ended the night (the panel covers the view it was shown on). */
+function sealCard() {
+  const card = document.createElement('section');
+  card.className = 'won';
+  const big = document.createElement('strong');
+  big.textContent = t$('banners')[1];
+  const sub = document.createElement('span');
+  sub.textContent = t$('sealedSub')(fs.night, t$('nights')[fs.night - 1] ?? '');
+  card.append(big, sub);
+  return card;
 }
-function showScene() {
+/** The card that closes the story: the hours and failures of the five nights, then the gains and costs. */
+function endCard() {
+  const card = document.createElement('section');
+  const p = document.createElement('p');
+  p.className = 'summary';
+  p.textContent = t$('summary')(fs.hours, fs.failures);
+  card.append(p, tally());
+  return card;
+}
+/** @param {boolean} [reworded] the open scene again in the other language, on the line it was on */
+function showScene(reworded = false) {
   const box = $('story-scene'),
     index = story && fs ? fs.scene : -1;
-  if (index === shownScene) return;
+  if (index === shownScene && !reworded) return;
   shownScene = index;
   if (index < 0) {
     box.hidden = true;
+    reading.picture('');
     return;
   }
-  const sc = SCENES[index];
+  const sc = SCENES[index],
+    path = { ending: fs.ending, frost: fs.frost };
   box.hidden = false;
-  box.className = sc.heavy ? 'heavy' : sc.endings ? 'ending' : '';
   box.dataset.scene = sc.id;
   // A heavy scene gets the screen to itself: no success layer left over from a moment just before.
   if (sc.heavy) clearReach();
-  if (sc.heavy)
+  if (sc.heavy && !reworded)
     heavyLog.push({
       id: sc.id,
       banner: fs.banner,
@@ -419,52 +454,35 @@ function showScene() {
     });
   $('story-night').textContent =
     fs.night < 5 ? t$('night')(fs.night + 1, t$('nights')[fs.night]) : '';
-  $('story-title').textContent = sc.title[lang];
-  const text = $('story-text');
-  text.replaceChildren();
-  for (const [who, words] of storyLines(sc)) {
-    const p = document.createElement('p');
-    if (who) {
-      const b = document.createElement('b');
-      b.textContent = NAMES[lang][who];
-      b.className = who;
-      p.append(b, ' ');
-    } else p.className = 'narration';
-    p.append(words[lang]);
-    text.append(p);
-  }
-  if (sc.endings) {
-    const p = document.createElement('p');
-    p.className = 'summary';
-    p.textContent = t$('summary')(fs.hours, fs.failures);
-    text.append(p);
-    text.append(tally());
-  }
-  if (sc.note) {
-    const p = document.createElement('p');
-    p.className = 'note';
-    p.textContent = sc.note[lang];
-    text.append(p);
-  }
-  const options = $('story-options');
-  options.replaceChildren();
-  const labels = sc.endings ? [{ en: UI.en.restart, ja: UI.ja.restart }] : (sc.options ?? []);
-  labels.forEach((label, option) => {
-    const button = document.createElement('button');
-    button.textContent = label[lang];
-    if (!option) button.className = 'primary';
-    button.onclick = () => answer(option);
-    options.append(button);
-  });
-  if (sc.endings) {
-    const back = document.createElement('button');
-    back.textContent = t$('toObservatory');
-    back.onclick = () => reset(0);
-    options.append(back);
+  const lines = () => linesOf(sc, path).map(([who, words]) => [who, words[lang]]);
+  const won = !sc.heavy && !sc.endings && fs.night > 0;
+  const scene = {
+    title: sc.title[lang],
+    tone: sc.heavy ? 'heavy' : sc.endings ? 'ending' : '',
+    pages: pagesOf(
+      {
+        id: sc.endings && path.ending === 1 ? `${sc.id}-1` : sc.id,
+        lines: lines(),
+        note: sc.note?.[lang],
+        result: won ? 'first' : sc.endings ? 'last' : '',
+      },
+      CAST,
+      lang,
+    ),
+    // The panel covers the walk-through's card, so its first step is read here.
+    hint: wasRead('story') || index > 0 ? '' : LESSONS.story[0][lang],
+    options: sc.endings ? [t$('restart')] : (sc.options ?? []).map((words) => words[lang]),
+    result: won ? sealCard() : sc.endings ? endCard() : null,
+    answer,
+    leave: sc.endings ? () => reset(0) : null,
+    lines,
+  };
+  if (reworded) reading.reword(scene);
+  else {
+    reading.picture(`art/${SCENE_ART[sc.id] ?? 'observatory'}.jpg`);
+    reading.open(scene);
   }
   $('banner').hidden = true;
-  box.scrollTop = 0;
-  as(HTMLButtonElement, options.firstElementChild).focus({ preventScroll: true });
 }
 /**
  * A3 (#70): the nights' gains and costs at dawn, each one a C counter of the nights (nothing is worked out here).
@@ -870,6 +888,7 @@ function render() {
   drawScene();
   drawPlot();
   teachTick();
+  syncRecords();
   window.qwView = view();
 }
 // ------------------------------------------------------------------ the first-time walk-through (#71–#73)
@@ -927,7 +946,10 @@ function view() {
       fs: story ? { ...fs } : null,
       animating,
       sceneId: story && fs.scene >= 0 ? SCENES[fs.scene].id : null,
-      sceneText: $('story-scene').hidden ? '' : $('story-text').textContent,
+      sceneText: $('story-scene').hidden ? '' : reading.view().all,
+      get reading() {
+        return $('story-scene').hidden ? null : reading.view();
+      },
       bannerShown: !$('banner').hidden,
       heavyLog: heavyLog.map((row) => ({ ...row })),
       reachLog: reachLog.map((row) => ({ ...row })),
@@ -963,6 +985,7 @@ function frame(timestamp) {
       render();
     }
   }
+  if (resonance?.snapshot.done || slits?.snapshot.done) syncRecords();
   musicFrame();
   requestAnimationFrame(frame);
 }
@@ -1013,6 +1036,27 @@ function musicFrame() {
 }
 Object.defineProperty(window, 'musicView', {
   get: () => ({ cue: musicCue(), ...music.state() }),
+});
+const records = mountRecords({
+  getLang: () => lang,
+  heroEl: $('title-hero'),
+  artEl: $('title-art'),
+  artNextEl: $('title-art-next'),
+  buttons: [$button('records'), $button('records-hero')],
+});
+onLang(() => records.refresh());
+function syncRecords() {
+  if (!engine || !state) return;
+  records.sync({
+    story,
+    fs: story && fs ? fs : null,
+    obs: !story ? state : null,
+    res: resonance ? resonance.snapshot : null,
+    slits: slits ? slits.snapshot : null,
+  });
+}
+Object.defineProperty(window, 'recordsView', {
+  get: () => records.view(),
 });
 // ------------------------------------------------------------------ how to play
 // help.js draws the page (a shared file, copied unchanged), help_text.mjs has its words. Whatever was

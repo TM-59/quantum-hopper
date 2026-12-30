@@ -54,9 +54,38 @@ const storySnapshot = async (page) => {
   if (!s.fs) throw new Error('the page is not in the story');
   return { ...s, fs: s.fs };
 };
-/** @param {Page} page @param {string} name */
-const capture = (page, name) =>
-  page.screenshot({ path: `docs/images/${name}.jpg`, type: 'jpeg', quality: 86, fullPage: true });
+/**
+ * An open scene is captured with its picture in place, not halfway through the fade, and covers the screen, not the page.
+ * @param {Page} page
+ * @param {string} name
+ */
+async function capture(page, name) {
+  const open = await page.locator('#story-scene').isVisible();
+  if (open) {
+    await page.locator('#story-art.ready').waitFor({ state: 'attached' });
+    await page.evaluate(() => {
+      const box = document.getElementById('story-scene');
+      // The first-time ring around the answers never ends; everything else does.
+      for (const motion of box?.getAnimations({ subtree: true }) ?? [])
+        if (Number.isFinite(motion.effect?.getComputedTiming().endTime)) motion.finish();
+    });
+  }
+  await page.screenshot({
+    path: `docs/images/${name}.jpg`,
+    type: 'jpeg',
+    quality: 86,
+    fullPage: !open,
+  });
+}
+/**
+ * Goes to the last page of the open scene, where its answers are.
+ * @param {Page} page
+ * @param {boolean} [skip] in one press; otherwise page after page with Next
+ */
+async function toAnswers(page, skip = true) {
+  const button = page.locator(skip ? '#story-options .skip' : '#story-options .next');
+  while (await button.count()) await button.click();
+}
 /**
  * After a viewport turn, waits (at most 3 s of real time) until every canvas's backing store matches dpr x its
  * box again. The resize observers run on the browser's own frames, which the page clock does not drive, so a
@@ -83,7 +112,7 @@ async function storesFit(page) {
 function panelOverlaps() {
   const blocks = [
     ...document.querySelectorAll(
-      '#story-text > *, #story-options button, #story-title, #story-night',
+      '.topbar, #story-text > *, #story-options button, #story-title, #story-night, #story-log',
     ),
   ].filter((el) => el.getBoundingClientRect().height > 0);
   const cards = [...document.querySelectorAll('.coach:not([hidden]), #banner:not([hidden])')];
@@ -290,8 +319,9 @@ async function playStory(page, choices, shots = [], tap = false) {
             page,
             `story-${s.sceneId === 'dawn' ? (choices.fall ? 'dawn-cells' : 'dawn-whole') : s.sceneId}`,
           );
-        // #68 A1: a seal that opens a light scene covers the view over it.
-        if (['frost', 'radio'].includes(s.sceneId)) reached[s.sceneId] = s.reachShown;
+        // #68 A1: a seal that opens a light scene covers the view, and the scene opens with it (#133).
+        if (['frost', 'radio'].includes(s.sceneId))
+          reached[s.sceneId] = s.reachShown && (await page.locator('#story-text .won').isVisible());
         if (['letter', 'fall', 'dark'].includes(s.sceneId)) {
           heavySeen.push({
             id: s.sceneId,
@@ -302,6 +332,7 @@ async function playStory(page, choices, shots = [], tap = false) {
         }
       }
       if (s.sceneId === 'dawn') {
+        await toAnswers(page);
         const tally = await page.evaluate(() =>
           [...document.querySelectorAll('.tally-row')].map((row) => [
             row.className,
@@ -313,7 +344,9 @@ async function playStory(page, choices, shots = [], tap = false) {
       }
       const option =
         s.sceneId === 'frost' ? choices.frost : s.sceneId === 'fall' ? choices.fall : 0;
-      const button = page.locator('#story-options button').nth(option);
+      // The first night is read with Next, one voice a page; the others jump to their answers (#133).
+      await toAnswers(page, s.sceneId !== 'dusk');
+      const button = page.locator('#story-options .answer').nth(option);
       tap ? await button.tap() : await button.click();
       continue;
     }
@@ -414,7 +447,8 @@ async function walkThrough(newPage, origin) {
   check(await coachUntil(page, '1/4'), 'the story lesson starts at the scene');
   check((await coachState(page)).target === '#story-options', 'it points at the answers');
   await capture(page, 'coach-story');
-  await page.locator('#story-options button').first().click();
+  await toAnswers(page);
+  await page.locator('#story-options .answer').first().click();
   check(await coachUntil(page, '2/4'), 'answering moves it to the dial');
   await page.locator('#height').fill('0.6');
   check(await coachUntil(page, '3/4'), 'turning the dial moves it to Fire');
@@ -622,6 +656,81 @@ async function howToPlay(newPage, origin) {
   await ja.close();
 }
 
+/**
+ * Verify that neither stage numbers nor stage names appear in visible text, aria-label, or title
+ * across all 6 views (EN/JA x desktop 1280x720, portrait 390x844, landscape 812x375), on both
+ * the title banner and the Records modal, while preserving the Records button and percentage.
+ * @param {import('playwright').Browser} br
+ * @param {(p: Page) => void} trackFn
+ * @param {string} origin
+ */
+async function checkNoStageText(br, trackFn, origin) {
+  const STAGE_RE =
+    /(?:stage\s*\d|\u6bb5\u968e\s*\d|frostbound\s+midnight|cold\s+indigo\s+dusk|violet\s+twilight|coral\s+ridge\s+dawn|golden\s+sunrise|\u971c\u306e\u771f\u591c\u4e2d|\u85cd\u306e\u8584\u660e|\u83eb\u306e\u9ec4\u660f|\u73ca\u745a\u306e\u591c\u660e\u3051|\u91d1\u8272\u306e\u671d\u65e5)/i;
+  /** @type {readonly [string, number, number, boolean][]} */
+  const views = [
+    ['pc', 1280, 720, false],
+    ['portrait', 390, 844, true],
+    ['landscape', 812, 375, true],
+  ];
+  for (const [label, width, height, isMobile] of views) {
+    const ctx = await br.newContext({
+      viewport: { width, height },
+      deviceScaleFactor: 1,
+      isMobile,
+      hasTouch: isMobile,
+    });
+    const pg = await ctx.newPage();
+    trackFn(pg);
+    for (const lang of ['en', 'ja']) {
+      await pg.goto(`${origin}/?lang=${lang}`);
+      await pg.waitForFunction(() => window.qwView?.snapshot?.artReady);
+      const inspect = async (/** @type {string} */ phase) => {
+        const res = await pg.evaluate(() => {
+          const attrs = [];
+          for (const el of document.querySelectorAll('[aria-label], [title]')) {
+            const al = el.getAttribute('aria-label');
+            const ti = el.getAttribute('title');
+            if (al) attrs.push(`aria-label=${al}`);
+            if (ti) attrs.push(`title=${ti}`);
+          }
+          const recBtn =
+            document.getElementById('records-hero')?.textContent?.trim() ??
+            document.getElementById('records')?.textContent?.trim() ??
+            '';
+          return {
+            text: document.body.textContent ?? '',
+            attrs,
+            recBtn,
+            stageAttr: document.getElementById('title-hero')?.dataset.stage ?? '',
+          };
+        });
+        const textMatch = res.text.match(STAGE_RE);
+        const attrMatch = res.attrs.find((a) => STAGE_RE.test(a)) ?? null;
+        check(
+          !textMatch && !attrMatch,
+          `${label} ${lang} (${phase}): no stage number/name in text/aria/title (text=${textMatch?.[0] ?? 'none'}, attr=${attrMatch ?? 'none'})`,
+        );
+        check(
+          /\(\d+%\)/.test(res.recBtn),
+          `${label} ${lang} (${phase}): Records button keeps percentage (${res.recBtn})`,
+        );
+        check(
+          res.stageAttr === '0',
+          `${label} ${lang} (${phase}): title banner stage attribute remains active`,
+        );
+      };
+      await inspect('title');
+      await pg.locator('#records-hero').click();
+      await pg.locator('#qh-records').waitFor({ state: 'visible' });
+      await inspect('records-modal');
+      await pg.locator('#qh-records .qhrec-close').click();
+      await pg.locator('#qh-records').waitFor({ state: 'hidden' });
+    }
+    await ctx.close();
+  }
+}
+
 async function run() {
   const started = performance.now(),
     equivalence = await compareWasm(),
@@ -657,6 +766,8 @@ async function run() {
       if (!req.url().startsWith(origin) && !req.url().startsWith('data:')) external.push(req.url());
     });
   };
+  await checkNoStageText(browser, track, origin);
+
   // Before: the original terminal frame, captured as text.
   const before = await context.newPage();
   const terminal = execFileSync('./quantum-hopper', ['--snapshot'], { encoding: 'utf8' });
@@ -929,7 +1040,8 @@ async function run() {
     'the story opens at dusk with Agnes',
   );
   await capture(page, 'story-dusk');
-  await page.locator('#story-options button').first().click();
+  await toAnswers(page);
+  await page.locator('#story-options .answer').first().click();
   await page.keyboard.press(' ');
   let night = await storySnapshot(page);
   check(
@@ -985,7 +1097,7 @@ async function run() {
   );
   check(
     whole.heavySeen.length === 3 &&
-      whole.heavySeen.every((h) => !h.banner && h.kind === 0 && h.cls === 'heavy'),
+      whole.heavySeen.every((h) => !h.banner && h.kind === 0 && /\bheavy\b/.test(h.cls ?? '')),
     `heavy scenes are quiet ${JSON.stringify(whole.heavySeen)}`,
   );
   check(
@@ -1011,7 +1123,8 @@ async function run() {
       !whole.meter,
     `dawn sums up gains and costs from the C nights (${JSON.stringify(whole.tally)})`,
   );
-  await page.locator('#story-options button').first().click();
+  await toAnswers(page);
+  await page.locator('#story-options .answer').first().click();
   s = await snapshot(page);
   check(s.sceneId === 'dusk', 'play again returns to dusk');
   const cells = await playStory(page, { frost: 0, fall: 1 }, ['dawn']);
@@ -1031,6 +1144,14 @@ async function run() {
   s = await snapshot(page);
   check(s.lang === 'ja' && /確率は約束じゃない/.test(s.sceneText), 'Japanese dusk');
   await capture(page, 'story-ja');
+  // The log lists what has been read (#133).
+  await page.locator('#story-options .next').click();
+  await page.locator('#story-log').click();
+  check(
+    (await page.locator('#story-history .row').count()) === 2,
+    'the log lists the two lines read',
+  );
+  await page.locator('#story-log').click();
   // #67: the observatory dictionary follows the same switch; words not yet translated stay English
   // and are marked lang="en" so the Japanese page does not announce them as Japanese.
   const words = await page.evaluate(() => {
@@ -1369,7 +1490,8 @@ async function run() {
   await mobile.waitForFunction(() => window.qwView?.snapshot?.artReady);
   await mobile.locator('#story').tap();
   await mobile.setViewportSize({ width: 390, height: 844 });
-  await mobile.locator('#story-options button').first().tap();
+  await toAnswers(mobile);
+  await mobile.locator('#story-options .answer').first().tap();
   await mobile.locator('#launch').tap();
   await mobile.clock.runFor(1500);
   size = await mobile.evaluate(sizes);
